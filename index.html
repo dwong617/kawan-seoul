@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Seoul Trip 2026</title>
+<title>Kawan Seoul</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#2563EB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Seoul Trip">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -13 26 26'%3E%3Crect x='-13' y='-13' width='26' height='26' rx='6' fill='%232563EB'/%3E%3Cg fill='%23F472B6'%3E%3Cellipse cy='-5' rx='3' ry='5'/%3E%3Cellipse cy='-5' rx='3' ry='5' transform='rotate(72)'/%3E%3Cellipse cy='-5' rx='3' ry='5' transform='rotate(144)'/%3E%3Cellipse cy='-5' rx='3' ry='5' transform='rotate(216)'/%3E%3Cellipse cy='-5' rx='3' ry='5' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='2' fill='%23FBCFE8'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="Kawan Seoul">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-192.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
@@ -253,6 +256,29 @@
     body.dark .add-stop { background: #0F1A2B; border-color: #1E3A8A; color: #93C5FD; }
     body.dark .lnk:not(.ig):not(.xhs):not(.naver):not(.tt):not(.yt) { background: #1E3A8A; color: #DBEAFE; }
   </style>
+  <style>
+    .sbar { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; }
+    .sbar .lab { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sbar .trk { height: 12px; border-radius: 99px; background: #EEF2F6; overflow: hidden; }
+    .sbar .trk > div { height: 100%; border-radius: 99px; }
+    .sbar .val { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; min-width: 74px; }
+    .sbar small { display: block; font-weight: 600; color: #526077; font-size: 11px; }
+    .sos { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF2F6; text-decoration: none; color: inherit; }
+    .sos:first-child { border-top: 0; }
+    .sos-n { min-width: 56px; height: 40px; padding: 0 8px; border-radius: 12px; background: #FFE4E6; color: #BE123C; font: 900 17px 'Nunito', sans-serif; display: grid; place-items: center; }
+    .sos-call { margin-left: auto; font-size: 12px; font-weight: 800; color: #FFFFFF; background: #E11D48; border-radius: 99px; padding: 6px 12px; }
+    .taxi-big { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; color: #1E293B; line-height: 1.35; }
+    .chatq { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    body.dark .sbar .trk { background: #22314A; } body.dark .sos { border-color: #22314A; } body.dark .sbar small { color: #94A3B8; }
+    body.dark .sos-n { background: #3B1520; color: #FDA4AF; } body.dark .taxi-big { color: #E2E8F0; }
+  </style>
+  <style>
+    .av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; display: inline-block; vertical-align: middle; margin-right: 5px; box-shadow: 0 0 0 1.5px #FFFFFF; }
+    .av-xs { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; display: inline-block; vertical-align: -3px; margin: 0 4px 0 -3px; }
+    .avatar-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; display: block; box-shadow: 0 0 0 2px #FFFFFF, 0 1px 4px rgba(30,41,59,.2); }
+    .seg-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .sync-line .av-xs { margin-left: 0; }
+  </style>
 </head>
 <body>
 <div id="root"></div>
@@ -264,7 +290,7 @@
   <!-- ============ JOIN ============ -->
   <sc-if value="{{ showJoin }}">
     <div class="scroll" style="padding-top: 48px; display: flex; flex-direction: column;">
-      <svg aria-hidden="true" width="64" height="64" viewBox="-13 -13 26 26" style="align-self: center;"><g fill="#F472B6"><ellipse cx="0" cy="-6" rx="3.6" ry="6"/><ellipse cx="0" cy="-6" rx="3.6" ry="6" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="3.6" ry="6" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="3.6" ry="6" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="3.6" ry="6" transform="rotate(288)"/></g><circle r="2.4" fill="#FBCFE8"/></svg>
+      <img src="kawan-crew.jpg" alt="Cartoon of the four of us flying over a pink city skyline" width="780" height="907" style="display: block; width: 100%; height: auto; border-radius: 24px; box-shadow: 0 8px 24px rgba(219,39,119,0.25);">
       <h1 class="display" style="text-align: center; font-size: 30px; margin: 12px 0 4px;">Seoul trip <span class="kr" style="color: #BE185D;">서울</span></h1>
       <p class="muted" style="text-align: center; margin: 0 0 24px;">5–14 Dec 2026 · CL, Boon, Diana &amp; Tania</p>
       <div class="card">
@@ -274,7 +300,7 @@
         </sc-if>
         <p class="lbl" style="margin-top: 14px;">Who are you?</p>
         <div class="seg" role="group" aria-label="Who are you">
-          <sc-for list="{{ join.people }}" as="jp"><button type="button" class="{{ jp.cls }}" onClick="{{ jp.pick }}" aria-pressed="{{ jp.on }}">{{ jp.label }}</button></sc-for>
+          <sc-for list="{{ join.people }}" as="jp"><button type="button" class="{{ jp.cls }}" onClick="{{ jp.pick }}" aria-pressed="{{ jp.on }}"><img class="av" src="{{ jp.av }}" alt="">{{ jp.label }}</button></sc-for>
         </div>
         <sc-if value="{{ join.err }}"><p class="err" role="alert">{{ join.err }}</p></sc-if>
         <button type="button" class="cta" onClick="{{ join.go }}" style="margin-top: 18px;">{{ join.btn }}</button>
@@ -293,10 +319,10 @@
         <p style="margin: 0; font-size: 15px; color: #334155;">Ten winter days of palaces, markets, a snowy island and Christmas lights — everything we planned, in one place.</p>
         <div style="display: flex; align-items: center; gap: 10px; margin: 18px 0;">
           <div style="display: flex;">
-            <span class="avatar" style="background: #3B82F6; color: #FFFFFF; border: 2px solid #F4F7FA;">CL</span>
-            <span class="avatar" style="background: #F472B6; color: #1E293B; border: 2px solid #F4F7FA; margin-left: -8px;">B</span>
-            <span class="avatar" style="background: #1E293B; color: #FFFFFF; border: 2px solid #F4F7FA; margin-left: -8px;">D</span>
-            <span class="avatar" style="background: #BFDBFE; color: #1E293B; border: 2px solid #F4F7FA; margin-left: -8px;">T</span>
+            <img class="avatar-img" src="av-CL.png" alt="CL">
+            <img class="avatar-img" src="av-Boon.png" alt="Boon" style="margin-left: -8px;">
+            <img class="avatar-img" src="av-Diana.png" alt="Diana" style="margin-left: -8px;">
+            <img class="avatar-img" src="av-Tania.png" alt="Tania" style="margin-left: -8px;">
           </div>
           <span style="font-size: 13px; font-weight: 700; color: #334155;">CL, Boon, Diana &amp; Tania</span>
         </div>
@@ -316,7 +342,7 @@
   <header style="padding: 18px 20px 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
     <div>
       <p class="eyebrow">Seoul · 서울 · 5–14 Dec 2026</p>
-      <button type="button" class="sync-line" onClick="{{ syncNow }}"><span class="{{ syncCls }}"></span>{{ me }} · {{ syncText }}</button>
+      <button type="button" class="sync-line" onClick="{{ syncNow }}"><span class="{{ syncCls }}"></span><img class="av-xs" src="{{ meAv }}" alt="">{{ me }} · {{ syncText }}</button>
       <h1 class="display" style="margin: 4px 0 0; font-size: 28px; font-weight: 700; line-height: 1.05;">{{ headerTitle }}</h1>
     </div>
     <button type="button" class="sticker-btn" onClick="{{ openWelcome }}" aria-label="Open trip cover"><div style="background: #F472B6; color: #1E293B; border-radius: 18px; padding: 8px 12px; text-align: center; min-width: 72px; transform: rotate(3deg); box-shadow: 0 3px 0 #DB2777;">
@@ -446,7 +472,7 @@
                 <sc-if value="{{ lk.plain }}"><a class="{{ lk.cls }}" href="{{ lk.url }}" target="_blank" rel="noopener">{{ lk.label }} ↗</a></sc-if>
                 <sc-if value="{{ lk.rich }}"><a class="lcard" href="{{ lk.url }}" target="_blank" rel="noopener" aria-label="{{ lk.aria }}"><sc-if value="{{ lk.photo }}"><img src="{{ lk.photo }}" alt=""></sc-if><span class="lcard-body"><span class="{{ lk.cls }}">{{ lk.label }} ↗</span><sc-if value="{{ lk.note }}"><span class="lcard-note">{{ lk.note }}</span></sc-if></span></a></sc-if>
               </sc-for></div></sc-if>
-              <sc-if value="{{ it.byText }}"><div style="margin-top: 4px;"><span class="{{ it.byCls }}" style="margin-left: 0;">{{ it.byText }}</span></div></sc-if>
+              <sc-if value="{{ it.byText }}"><div style="margin-top: 4px;"><span class="{{ it.byCls }}" style="margin-left: 0;"><img class="av-xs" src="{{ it.byAv }}" alt="">{{ it.byText }}</span></div></sc-if>
               <sc-if value="{{ it.route }}" hint-placeholder-val="{{ false }}">
 <div class="rt">
                   <sc-for list="{{ it.rt.steps }}" as="st" hint-placeholder-count="3">
@@ -486,7 +512,7 @@
         <p class="muted" style="margin: 0 0 10px; font-size: 13px;">Photos and a note from {{ day.label }}. {{ memNote }}</p>
         <div class="photo-grid">
           <sc-for list="{{ day.photos }}" as="ph" hint-placeholder-count="0">
-            <div class="photo"><img src="{{ ph.src }}" alt="{{ ph.alt }}"><sc-if value="{{ ph.addedBy }}"><span class="{{ ph.byCls }}">{{ ph.addedBy }}</span></sc-if><button type="button" onClick="{{ ph.remove }}" aria-label="Remove photo">×</button></div>
+            <div class="photo"><img src="{{ ph.src }}" alt="{{ ph.alt }}"><sc-if value="{{ ph.addedBy }}"><span class="{{ ph.byCls }}"><img class="av-xs" src="{{ ph.byAv }}" alt="">{{ ph.addedBy }}</span></sc-if><button type="button" onClick="{{ ph.remove }}" aria-label="Remove photo">×</button></div>
           </sc-for>
           <label class="add-photo">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DB2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>
@@ -578,7 +604,7 @@
         <p class="lbl" style="margin-top: 12px;">Paid by</p>
         <div class="seg" role="group" aria-label="Paid by">
           <sc-for list="{{ form.payers }}" as="py" hint-placeholder-count="4">
-            <button type="button" class="{{ py.cls }}" onClick="{{ py.pick }}" aria-pressed="{{ py.on }}">{{ py.label }}</button>
+            <button type="button" class="{{ py.cls }}" onClick="{{ py.pick }}" aria-pressed="{{ py.on }}"><img class="av" src="{{ py.av }}" alt="">{{ py.label }}</button>
           </sc-for>
         </div>
         <p class="lbl" style="margin-top: 12px;">How to split</p>
@@ -593,7 +619,7 @@
           <p class="lbl" style="margin-top: 10px;">Split between · {{ form.splitLabel }}</p>
           <div class="seg" role="group" aria-label="Split between">
             <sc-for list="{{ form.splits }}" as="sp" hint-placeholder-count="4">
-              <button type="button" class="{{ sp.cls }}" onClick="{{ sp.pick }}" aria-pressed="{{ sp.on }}">{{ sp.label }}</button>
+              <button type="button" class="{{ sp.cls }}" onClick="{{ sp.pick }}" aria-pressed="{{ sp.on }}"><img class="av" src="{{ sp.av }}" alt="">{{ sp.label }}</button>
             </sc-for>
           </div>
         </sc-if>
@@ -602,7 +628,7 @@
           <div style="margin-top: 8px;">
             <sc-for list="{{ form.customRows }}" as="cr" hint-placeholder-count="4">
               <div class="split-row">
-                <span class="avatar">{{ cr.initial }}</span>
+                <img class="avatar-img" src="{{ cr.av }}" alt="" style="width: 30px; height: 30px;">
                 <label class="split-name" for="{{ cr.id }}">{{ cr.name }}</label>
                 <input id="{{ cr.id }}" class="inp num" type="number" inputmode="decimal" placeholder="0" value="{{ cr.val }}" onChange="{{ cr.onChange }}" style="width: 120px; padding: 8px 10px;">
               </div>
@@ -615,7 +641,7 @@
           <div style="margin-top: 8px;">
             <sc-for list="{{ form.portionRows }}" as="pr" hint-placeholder-count="4">
               <div class="split-row">
-                <span class="avatar">{{ pr.initial }}</span>
+                <img class="avatar-img" src="{{ pr.av }}" alt="" style="width: 30px; height: 30px;">
                 <span class="split-name">{{ pr.name }}</span>
                 <span class="stepper">
                   <button type="button" onClick="{{ pr.dec }}" aria-label="{{ pr.decLabel }}">−</button>
@@ -684,7 +710,7 @@
         <p class="muted" style="margin: 0 0 10px; font-size: 13px;">{{ settleNote }}</p>
         <sc-for list="{{ settle }}" as="s" hint-placeholder-count="3">
           <div class="list-row" style="border-color: #FBCFE8;">
-            <div class="avatar" style="background: #F472B6; color: #1E293B;">{{ s.initial }}</div>
+            <img class="avatar-img" src="{{ s.av }}" alt="">
             <div style="flex: 1; min-width: 0;"><div style="font-weight: 700;">{{ s.name }} → {{ s.to }}</div><div class="muted num" style="font-size: 12px;">{{ s.alt }}</div></div>
             <div style="text-align: right;">
               <div class="display num" style="font-size: 18px; font-weight: 700;">{{ s.amt }}</div>
@@ -693,6 +719,7 @@
           </div>
         </sc-for>
         <sc-if value="{{ allSquare }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-weight: 800;">Everyone's square 🌸</p></sc-if>
+        <sc-if value="{{ share.has }}"><button type="button" class="btn" onClick="{{ share.copy }}" style="width: 100%; margin-top: 12px; background: #047A3A; box-shadow: 0 3px 0 #03592A;">{{ share.btn }}</button></sc-if>
         <sc-if value="{{ hasPaid }}" hint-placeholder-val="{{ false }}">
           <p class="eyebrow" style="margin: 14px 0 4px; color: #9D174D;">Paid back</p>
           <sc-for list="{{ paidList }}" as="pd" hint-placeholder-count="1">
@@ -713,7 +740,7 @@
           <div class="list-row">
             <div style="flex: 1; min-width: 0;">
               <div style="font-weight: 700;">{{ lg.desc }}</div>
-              <div class="muted" style="font-size: 12px;">{{ lg.meta }}<sc-if value="{{ lg.addedBy }}"> <span class="{{ lg.byCls }}">added by {{ lg.addedBy }}</span></sc-if></div>
+              <div class="muted" style="font-size: 12px;">{{ lg.meta }}<sc-if value="{{ lg.addedBy }}"> <span class="{{ lg.byCls }}"><img class="av-xs" src="{{ lg.byAv }}" alt="">added by {{ lg.addedBy }}</span></sc-if></div>
               <sc-if value="{{ lg.receiptUrl }}"><a class="receipt-chip" href="{{ lg.receiptUrl }}" target="_blank" rel="noopener">📎 {{ lg.receiptLabel }}</a></sc-if>
             </div>
             <div style="text-align: right;">
@@ -726,6 +753,21 @@
       </div>
 
       <button type="button" class="btn ghost" onClick="{{ exportCsv }}" style="width: 100%; margin-top: 10px;">⬇ Download expenses (Excel / CSV)</button>
+
+      <h3 class="section-title">Spending summary</h3>
+      <div class="card">
+        <sc-if value="{{ spend.none }}"><p class="muted" style="margin: 0; font-size: 13px;">Charts appear once the group logs spending on the trip.</p></sc-if>
+        <sc-if value="{{ spend.has }}">
+          <div class="row" style="align-items: flex-end;"><div><div class="display num" style="font-size: 26px; line-height: 1;">RM {{ spend.total }}</div><div class="muted num" style="font-size: 12px;">₩{{ spend.totalK }} · {{ spend.countText }}</div></div></div>
+          <div class="seg" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 6px;" role="group" aria-label="Summary view">
+            <sc-for list="{{ spend.views }}" as="sv"><button type="button" class="{{ sv.cls }}" onClick="{{ sv.pick }}" aria-pressed="{{ sv.on }}">{{ sv.label }}</button></sc-for>
+          </div>
+          <p class="muted" style="margin: 0 0 4px; font-size: 12px;">{{ spend.hint }}</p>
+          <sc-for list="{{ spend.rows }}" as="sr">
+            <div class="sbar"><span class="lab"><sc-if value="{{ sr.av }}"><img class="av-xs" src="{{ sr.av }}" alt=""></sc-if>{{ sr.label }}<small>{{ sr.sub }}</small></span><span class="trk"><div style="width: {{ sr.pct }}%; background: {{ sr.color }};"></div></span><span class="val">RM {{ sr.val }}<small>{{ sr.extra }}</small></span></div>
+          </sc-for>
+        </sc-if>
+      </div>
 
       <h3 class="section-title">By category</h3>
       <div class="card">
@@ -801,7 +843,7 @@
       <sc-if value="{{ isShop }}" hint-placeholder-val="{{ false }}">
         <div class="seg" role="group" aria-label="Whose list">
           <sc-for list="{{ shopPeople }}" as="sh" hint-placeholder-count="4">
-            <button type="button" class="{{ sh.cls }}" onClick="{{ sh.pick }}" aria-pressed="{{ sh.on }}">{{ sh.label }}</button>
+            <button type="button" class="{{ sh.cls }}" onClick="{{ sh.pick }}" aria-pressed="{{ sh.on }}"><img class="av" src="{{ sh.av }}" alt="">{{ sh.label }}</button>
           </sc-for>
         </div>
         <div class="card" style="margin-top: 12px;">
@@ -810,7 +852,7 @@
           <sc-for list="{{ shopItems }}" as="si" hint-placeholder-count="5">
             <div class="{{ si.cls }}" style="cursor: default;">
               <input type="checkbox" id="{{ si.id }}" checked="{{ si.done }}" onChange="{{ si.toggle }}">
-              <label class="txt" for="{{ si.id }}" style="cursor: pointer;">{{ si.item }}<sc-if value="{{ si.addedBy }}"><span class="{{ si.byCls }}">{{ si.addedBy }}</span></sc-if><small>{{ si.where }}</small></label>
+              <label class="txt" for="{{ si.id }}" style="cursor: pointer;">{{ si.item }}<sc-if value="{{ si.addedBy }}"><span class="{{ si.byCls }}"><img class="av-xs" src="{{ si.byAv }}" alt="">{{ si.addedBy }}</span></sc-if><small>{{ si.where }}</small></label>
               <button type="button" class="icon-btn" onClick="{{ si.remove }}" aria-label="{{ si.removeLabel }}">×</button>
             </div>
           </sc-for>
@@ -829,8 +871,9 @@
   <!-- ============ GUIDE TAB ============ -->
   <sc-if value="{{ isGuide }}" hint-placeholder-val="{{ false }}">
     <div class="scroll">
-      <div class="card" style="margin-top: 8px; display: flex; align-items: center; gap: 12px;">
-        <span class="avatar" style="background: #F472B6; color: #1E293B;">{{ meInitial }}</span>
+      <img src="kawan-crew.jpg" alt="Cartoon of the four of us flying over a pink city skyline" width="780" height="907" style="display: block; width: 100%; height: 230px; object-fit: cover; object-position: center 18%; border-radius: 20px; margin-top: 8px;">
+      <div class="card" style="margin-top: 12px; display: flex; align-items: center; gap: 12px;">
+        <img class="avatar-img" src="{{ meAv }}" alt="" style="width: 40px; height: 40px;">
         <div style="flex: 1; min-width: 0;"><div style="font-weight: 800;">You're {{ me }}</div><div class="muted" style="font-size: 12px;">{{ syncText }}</div></div>
         <button type="button" class="btn ghost" onClick="{{ changeMe }}" style="padding: 6px 12px; font-size: 12.5px;">Switch</button>
       </div>
@@ -840,6 +883,45 @@
           <sc-for list="{{ themes }}" as="th"><button type="button" class="{{ th.cls }}" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}">{{ th.label }}</button></sc-for>
         </div>
       </div>
+      <h3 class="section-title">Taxi card</h3>
+      <div class="card">
+        <p class="eyebrow">Our hotel</p>
+        <div class="taxi-big" lang="ko" style="font-size: 20px; margin-top: 6px;">UH 플랫 시그니처 강남</div>
+        <div class="taxi-big" lang="ko" style="font-size: 16px;">서울특별시 강남구 테헤란로10길 11</div>
+        <p class="muted" style="margin: 4px 0 0; font-size: 12.5px;">UH Flat Signature Gangnam · 11, Teheran-ro 10-gil, Gangnam-gu, Seoul 06233 · near Gangnam Station</p>
+        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+          <button type="button" class="btn" onClick="{{ taxi.show }}" style="flex: 1;">🚕 Show to driver</button>
+          <button type="button" class="btn ghost" onClick="{{ taxi.copy }}">{{ taxi.copyBtn }}</button>
+          <a class="btn ghost" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%ED%85%8C%ED%97%A4%EB%9E%80%EB%A1%9C10%EA%B8%B8%2011" target="_blank" rel="noopener" style="text-decoration: none; display: inline-flex; align-items: center;">Naver ↗</a>
+        </div>
+      </div>
+
+      <h3 class="section-title">Emergency</h3>
+      <div class="card" style="padding: 6px 16px;">
+        <a class="sos" href="tel:112"><span class="sos-n">112</span><span><strong>Police</strong><small class="muted" style="display: block; font-size: 12px;">경찰</small></span><span class="sos-call">Call</span></a>
+        <a class="sos" href="tel:119"><span class="sos-n">119</span><span><strong>Fire &amp; ambulance</strong><small class="muted" style="display: block; font-size: 12px;">소방 · 구급</small></span><span class="sos-call">Call</span></a>
+        <a class="sos" href="tel:1330"><span class="sos-n">1330</span><span><strong>Korea Travel Hotline</strong><small class="muted" style="display: block; font-size: 12px;">24 hours · interpreters · from a foreign phone dial +82-2-1330</small></span><span class="sos-call">Call</span></a>
+      </div>
+      <div class="card" style="margin-top: 10px;">
+        <p class="eyebrow">Embassy of Malaysia, Seoul</p>
+        <div style="font-weight: 800; margin-top: 4px;">129 Dokseodang-ro, Hannam-dong, Yongsan-gu, Seoul</div>
+        <div class="taxi-big" lang="ko" style="font-size: 14px;">서울특별시 용산구 독서당로 129</div>
+        <p class="muted" style="margin: 4px 0 0; font-size: 12px;">Mon–Fri 9:00–17:00 (consular 9:30–12:30) · mwseoul@kln.gov.my</p>
+        <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+          <a class="btn ghost" href="tel:+82220778600" style="text-decoration: none; flex: 1; text-align: center;">📞 Office +82 2 2077 8600</a>
+          <a class="btn" href="tel:+821089748699" style="text-decoration: none; flex: 1; text-align: center; background: #E11D48; box-shadow: 0 3px 0 #9F1239;">🆘 Emergency +82 10 8974 8699</a>
+        </div>
+      </div>
+
+      <h3 class="section-title">Ask Claude</h3>
+      <div class="card">
+        <p class="muted" style="margin: 0 0 8px; font-size: 12.5px;">Opens Claude with our trip plan attached, so you can ask anything — food nearby, rain plans, how to get somewhere.</p>
+        <label class="sr" for="askq">Your question</label>
+        <textarea id="askq" class="inp" rows="2" placeholder="e.g. Good dinner near Hongik Univ. for 4, not spicy?" value="{{ ask.q }}" onChange="{{ ask.onQ }}" style="resize: vertical;"></textarea>
+        <div class="chatq"><sc-for list="{{ ask.ideas }}" as="aq"><button type="button" class="pill" onClick="{{ aq.pick }}" style="font-size: 12px; padding: 5px 10px;">{{ aq.label }}</button></sc-for></div>
+        <a class="cta" href="{{ ask.url }}" target="_blank" rel="noopener" style="display: block; text-align: center; text-decoration: none; margin-top: 12px; font-size: 15px; padding: 13px;">✨ Ask Claude</a>
+      </div>
+
       <div class="card conv" style="margin-top: 12px;">
         <div class="row" style="margin-bottom: 10px;"><p class="eyebrow">Won → Ringgit</p><span class="muted num" style="font-size: 12px;">₩10,000 ≈ RM {{ rateShow }}</span></div>
         <div class="field">
@@ -931,7 +1013,7 @@
           <div class="list-row" style="flex-wrap: wrap;">
             <div style="font-weight: 700; flex: 1 1 100%;">{{ j.name }}</div>
             <sc-for list="{{ j.people }}" as="pp" hint-placeholder-count="4">
-              <span class="{{ pp.cls }}">{{ pp.name }}</span>
+              <span class="{{ pp.cls }}"><img class="av-xs" src="{{ pp.av }}" alt="">{{ pp.name }}</span>
             </sc-for>
           </div>
         </sc-for>
@@ -985,6 +1067,18 @@
         </sc-for>
       </ul>
       <button type="button" class="btn" onClick="{{ redSheet.close }}" style="width: 100%; margin-top: 18px;">Got it</button>
+    </div>
+  </sc-if>
+
+  <!-- ============ TAXI SHEET ============ -->
+  <sc-if value="{{ taxi.open }}">
+    <div role="dialog" aria-modal="true" aria-label="Taxi card" style="position: absolute; inset: 0; z-index: 30; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center; padding: 28px; text-align: center;">
+      <p lang="ko" class="taxi-big" style="font-size: 22px; margin: 0 0 18px; color: #2563EB;">이 주소로 가 주세요</p>
+      <p lang="ko" class="taxi-big" style="font-size: 34px; margin: 0;">UH 플랫 시그니처 강남</p>
+      <p lang="ko" class="taxi-big" style="font-size: 28px; margin: 14px 0 0;">서울특별시 강남구<br>테헤란로10길 11</p>
+      <p lang="ko" class="taxi-big" style="font-size: 20px; margin: 14px 0 0; color: #526077;">강남역 근처</p>
+      <p style="margin: 22px 0 0; color: #526077; font-size: 13px;">"Please take me to this address" · UH Flat Signature Gangnam, near Gangnam Station</p>
+      <button type="button" class="btn ghost" onClick="{{ taxi.close }}" style="margin: 28px auto 0; min-width: 160px;">Close</button>
     </div>
   </sc-if>
 
@@ -2200,7 +2294,7 @@ window.Component = Component;
       if (ty < 0 || ty >= n) continue;
       tiles.push({ src: 'https://tile.openstreetmap.org/' + z + '/' + ((tx % n) + n) % n + '/' + ty + '.png', x: Math.round(tx * 256 - cx), y: Math.round(ty * 256 - cy + H / 2) });
     }
-    const out = pins.map((p, i) => { const q = pts[i]; const label = p.nums.join('·');
+    const out = pins.map((p, i) => { const q = pts[i]; const label = p.nums.join(' & ');
       return { n: label, x: Math.round(q[0] - cx), y: Math.round(q[1] - cy + H / 2), bg: p.bg, title: p.titles.join(' / '), t: p.times.join(' · ') + ' · ' + p.name,
         url: 'https://map.naver.com/p/search/' + encodeURIComponent(p.name), aria: 'Stop ' + label + ': ' + p.titles.join(', ') + ' — open in Naver Map' }; });
     return { hasPins: true, noPins: false, tiles, pins: out, line: out.map((p) => p.x + ',' + p.y).join(' '), label: 'Map of ' + dayLabel + ' with ' + out.length + ' stops' };
@@ -2292,6 +2386,7 @@ window.Component = Component;
       st.syncStatus = S.status; st.receipt = null; st.receiptBusy = false; st.receiptErr = '';
       if (st.me) { st.form = Object.assign({}, st.form, { payer: st.me }); st.shopWho = st.me; }
       st.stops = LS('trip-stops') || {}; st.editStop = null;
+      st.spendView = 'day'; st.shareMsg = ''; st.taxiOpen = false; st.taxiCopied = false; st.askQ = '';
       if (S.on) Object.assign(st, derive(st.me || 'Diana'));
       this.cache = {};
       const F = window.TripFeatures;
@@ -2312,6 +2407,18 @@ window.Component = Component;
       if (F.mq && F.mq.addEventListener) F.mq.addEventListener('change', () => F.applyTheme(this.state.theme));
       F.setupPTR(() => Promise.all([S.on ? S.pull() : Promise.resolve(), this.loadWx(true), this.loadFx(true)]));
       this.loadWx(false); this.loadFx(false);
+      if ('serviceWorker' in navigator && (/^https:/.test(location.protocol) || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { this.swReady = true; setTimeout(() => this.precacheOffline(), 4000); }).catch(() => {});
+      }
+    }
+    precacheOffline() {
+      if (!this.swReady || !navigator.serviceWorker.controller || !navigator.onLine) return;
+      const F = window.TripFeatures, urls = new Set();
+      this.data().forEach((d) => { const m = F.buildMap(d.items, d.label); (m.tiles || []).forEach((t) => urls.add(t.src)); d.items.forEach((it) => (it.links || []).forEach((l) => { if (l.photo && /^https:/.test(l.photo)) urls.add(l.photo); })); });
+      Object.values(this.state.docs || {}).forEach((arr) => (arr || []).forEach((d) => { if (/^https:/.test(d.data || '')) urls.add(d.data); }));
+      Object.values(this.state.photos || {}).forEach((arr) => (arr || []).forEach((p) => { if (/^https:/.test(p.src || '')) urls.add(p.src); }));
+      (this.state.added || []).forEach((e) => { if (e.receipt && /^https:/.test(e.receipt.url)) urls.add(e.receipt.url); });
+      navigator.serviceWorker.controller.postMessage({ type: 'precache', urls: Array.from(urls) });
     }
     loadWx(force) { return window.TripFeatures.fetchWeather(force).then((wx) => this.setState({ wx, wxErr: false })).catch(() => this.setState({ wxErr: true })); }
     loadFx(force) {
@@ -2333,6 +2440,7 @@ window.Component = Component;
       if (S.on) Object.assign(patch, derive(this.state.me || 'Diana'));
       this.setState(patch);
       this._remote = false;
+      clearTimeout(this._pcT); this._pcT = setTimeout(() => this.precacheOffline(), 3000);
     }
 
     onStateChange(prev, next) {
@@ -2592,7 +2700,86 @@ window.Component = Component;
         cancel: () => this.setState({ editStop: null })
       } : { open: false, links: [], kinds: [], dayOpts: [] };
 
+      // ---- settle-up message ----
+      const fmtRM = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const shareText = () => {
+        const lines = ['🌸 Kawan Seoul — settle up (' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ')'];
+        v.settle.forEach((x) => lines.push('• ' + x.name + ' → ' + x.to + ': ' + x.amt));
+        if (!v.settle.length) lines.push('Everyone is square 🎉');
+        lines.push('', 'Details in the app: ' + location.href.split('?')[0]);
+        return lines.join('\n');
+      };
+      const share = {
+        has: v.settle.length > 0, btn: st.shareMsg || '📋 Copy for WhatsApp',
+        copy: async () => {
+          const text = shareText(); let ok = false;
+          try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+          if (!ok && navigator.share) { try { await navigator.share({ text }); ok = true; } catch (e) {} }
+          if (!ok) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+          this.setState({ shareMsg: ok ? '✓ Copied — paste in WhatsApp' : 'Couldn’t copy — try again' });
+          setTimeout(() => this.setState({ shareMsg: '' }), 2500);
+        }
+      };
+
+      // ---- spending summary ----
+      const PEOPLE4 = ['CL', 'Boon', 'Diana', 'Tania'];
+      const COLORS = { CL: '#2563EB', Boon: '#7C3AED', Diana: '#DB2777', Tania: '#0284C7', Food: '#DB2777', Shopping: '#7C3AED', Other: '#0F766E' };
+      const exps = st.added || [];
+      const shareOf = (e, p) => e.shares ? (e.shares[p] || 0) : (e.split.includes(p) ? e.rm / e.split.length : 0);
+      const totalRM = exps.reduce((n, e) => n + e.rm, 0), totalKRW = exps.reduce((n, e) => n + e.krw, 0);
+      let rows = [];
+      if (st.spendView === 'day') {
+        rows = daysAll.map((d, i) => { const es = exps.filter((e) => e.day === i); return { label: d.dow + ' ' + d.date + ' Dec', sub: d.place, val: es.reduce((n, e) => n + e.rm, 0), extra: es.length ? es.length + ' item' + (es.length > 1 ? 's' : '') : '', color: '#3B82F6' }; }).filter((r) => r.val > 0);
+      } else if (st.spendView === 'person') {
+        rows = PEOPLE4.map((p) => { const used = exps.reduce((n, e) => n + shareOf(e, p), 0), paid = exps.filter((e) => e.payer === p).reduce((n, e) => n + e.rm, 0); return { label: p, sub: 'their share', val: used, extra: 'paid RM ' + fmtRM(paid), color: COLORS[p] }; });
+      } else {
+        rows = ['Food', 'Shopping', 'Other'].map((c) => { const es = exps.filter((e) => e.cat === c); return { label: c, sub: totalRM ? Math.round(es.reduce((n, e) => n + e.rm, 0) / totalRM * 100) + '% of total' : '', val: es.reduce((n, e) => n + e.rm, 0), extra: es.length + ' item' + (es.length === 1 ? '' : 's'), color: COLORS[c] }; });
+      }
+      const maxV = Math.max(1, ...rows.map((r) => r.val));
+      const spend = {
+        has: exps.length > 0, none: exps.length === 0, count: exps.length, countText: exps.length + (exps.length === 1 ? ' expense' : ' expenses') + ' logged', total: fmtRM(totalRM), totalK: Math.round(totalKRW).toLocaleString('en-US'),
+        views: [['day', 'By day'], ['person', 'By person'], ['type', 'By type']].map(([k, l]) => ({ label: l, on: st.spendView === k, cls: 'seg-btn' + (st.spendView === k ? ' on' : ''), pick: () => this.setState({ spendView: k }) })),
+        hint: { day: 'Total logged each day (all of us together).', person: 'What each person used (their share of splits), and what they paid.', type: 'Food, shopping and other spending.' }[st.spendView],
+        rows: rows.map((r) => Object.assign({}, r, { pct: Math.round(r.val / maxV * 100), val: fmtRM(r.val) }))
+      };
+
+      // ---- taxi card ----
+      const addrKo = 'UH 플랫 시그니처 강남\n서울특별시 강남구 테헤란로10길 11 (강남역 근처)\nUH Flat Signature Gangnam, 11 Teheran-ro 10-gil, Gangnam-gu, Seoul 06233';
+      const taxi = {
+        open: !!st.taxiOpen, show: () => this.setState({ taxiOpen: true }), close: () => this.setState({ taxiOpen: false }),
+        copyBtn: st.taxiCopied ? '✓ Copied' : 'Copy address',
+        copy: async () => { try { await navigator.clipboard.writeText(addrKo); } catch (e) {} this.setState({ taxiCopied: true }); setTimeout(() => this.setState({ taxiCopied: false }), 2000); }
+      };
+
+      // ---- ask Claude ----
+      const tripBrief = () => {
+        const parts = ['Context: I\'m ' + (me || 'one of 4 Malaysian friends') + ', travelling in Seoul with CL, Boon, Diana and Tania, 5–14 Dec 2026. Hotel: UH Flat Signature Gangnam (near Gangnam Station). Today in Korea: ' + new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Seoul', weekday: 'short', day: 'numeric', month: 'short' }) + '.', 'Our plan:'];
+        daysAll.forEach((d) => parts.push(d.label + ' — ' + d.place + ': ' + d.items.map((it) => it.t + ' ' + it.title).join('; ')));
+        let txt = parts.join('\n');
+        if (txt.length > 4500) txt = txt.slice(0, 4500) + '…';
+        return txt;
+      };
+      const q = (st.askQ || '').trim();
+      const ask = {
+        q: st.askQ || '', onQ: (x) => this.setState({ askQ: x.target.value }),
+        ideas: ['What to eat near our next stop?', 'Rainy-day swap for today', 'How do we get from here to the next stop?', 'Translate a phrase to Korean'].map((t) => ({ label: t, pick: () => this.setState({ askQ: t }) })),
+        url: 'https://claude.ai/new?q=' + encodeURIComponent(tripBrief() + '\n\nMy question: ' + (q || 'What should we not miss today?') + '\n\nPlease answer briefly and practically (we use the subway and Naver Map).')
+      };
+
+      // ---- avatars ----
+      const AVS = { CL: 'av-CL.png', Boon: 'av-Boon.png', Diana: 'av-Diana.png', Tania: 'av-Tania.png' };
+      const avOf = (n) => AVS[n] || '';
+      const tagAv = (arr, key, field) => (arr || []).forEach((x) => { x[field || 'av'] = avOf(x[key]); });
+      tagAv(v.form && v.form.payers, 'label'); tagAv(v.form && v.form.splits, 'label'); tagAv(v.form && v.form.customRows, 'name'); tagAv(v.form && v.form.portionRows, 'name');
+      tagAv(v.shopPeople, 'label'); tagAv(v.settle, 'name');
+      (v.joins || []).forEach((j) => tagAv(j.people, 'name'));
+      tagAv(v.logged, 'addedBy', 'byAv'); tagAv(v.shopItems, 'addedBy', 'byAv'); tagAv(v.day && v.day.photos, 'addedBy', 'byAv');
+      (v.day && v.day.items || []).forEach((it) => { it.byAv = avOf(it.custom ? it.addedBy : it.editedBy); });
+      if (st.spendView === 'person') tagAv(spend.rows, 'label'); else (spend.rows || []).forEach((r) => { r.av = ''; });
+
       return Object.assign(v, {
+        meAv: avOf(st.me),
+        share, spend, taxi, ask,
         ed, addStop: () => this.openStop(null, curDay),
         hiddenCount: hiddenHere.length, restoreLabel: 'Restore ' + hiddenHere.length + ' removed stop' + (hiddenHere.length === 1 ? '' : 's'),
         restoreHidden: () => this.setState((s2) => { const stops = Object.assign({}, s2.stops); hiddenHere.forEach((id) => { delete stops[id]; }); return { stops }; }),
@@ -2603,7 +2790,7 @@ window.Component = Component;
         join: {
           needCode: S.on,
           code: st.joinCode, onCode: (e) => this.setState({ joinCode: e.target.value, joinErr: '' }),
-          people: PEOPLE.map((p) => ({ label: p, on: st.joinName === p, cls: 'seg-btn' + (st.joinName === p ? ' on' : ''), pick: () => this.setState({ joinName: p, joinErr: '' }) })),
+          people: PEOPLE.map((p) => ({ label: p, av: 'av-' + p + '.png', on: st.joinName === p, cls: 'seg-btn' + (st.joinName === p ? ' on' : ''), pick: () => this.setState({ joinName: p, joinErr: '' }) })),
           err: st.joinErr, btn: st.joining ? 'Checking…' : 'Join the trip',
           go: async () => {
             if (!st.joinName) return this.setState({ joinErr: 'Pick your name first.' });
