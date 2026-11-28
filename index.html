@@ -166,6 +166,73 @@
     .sync-dot.s-offline::before, .sync-dot.s-badcode::before { background: #E11D48; }
     .receipt-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #1D4ED8; background: #DBEAFE; border-radius: 99px; padding: 4px 10px; text-decoration: none; margin-top: 4px; }
   </style>
+
+  <style>
+    /* who-added tags */
+    .by-tag { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 99px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; background: #F1F5F9; color: #475569; }
+    .by-tag.p-CL { background: #DBEAFE; color: #1D4ED8; } .by-tag.p-Boon { background: #EDE9FE; color: #6D28D9; }
+    .by-tag.p-Diana { background: #FCE7F3; color: #9D174D; } .by-tag.p-Tania { background: #E0F2FE; color: #075985; }
+    .photo .by-tag { position: absolute; left: 4px; bottom: 4px; margin: 0; }
+    /* pull to refresh */
+    #ptr { position: fixed; left: 50%; top: 10px; transform: translate(-50%, -60px); transition: transform .15s; z-index: 50; background: #2563EB; color: #FFFFFF; font: 800 12.5px 'Nunito', sans-serif; padding: 7px 14px; border-radius: 99px; box-shadow: 0 4px 14px rgba(37,99,235,.35); pointer-events: none; }
+    /* weather list */
+    .wx { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #EEF2F6; }
+    .wx:first-child { border-top: 0; }
+    .wx-ico { font-size: 22px; width: 30px; text-align: center; }
+    .wx-day { flex: 1; min-width: 0; font-weight: 800; font-size: 13.5px; }
+    .wx-day small { display: block; font-weight: 600; color: #526077; font-size: 11.5px; }
+    .wx-t { font-weight: 900; font-size: 14px; text-align: right; }
+    .wx-t small { display: block; font-weight: 700; color: #1D4ED8; font-size: 11.5px; }
+    /* fx chart */
+    .fx-chart { width: 100%; height: auto; display: block; margin-top: 8px; }
+    /* map */
+    .mapbox { position: relative; height: 280px; overflow: hidden; border-radius: 18px; background: #DBEAFE; border: 1px solid #E2E8F0; }
+    .mapbox .tile { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
+    .mapbox svg.route-line { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; pointer-events: none; overflow: visible; }
+    .pin { position: absolute; width: 28px; height: 28px; margin: -28px 0 0 -14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; color: #FFFFFF; text-decoration: none; border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(30,41,59,.35); }
+    .pin span { transform: rotate(45deg); font: 900 12px 'Nunito', sans-serif; }
+    .map-attr { position: absolute; right: 6px; bottom: 4px; font-size: 10px; background: rgba(255,255,255,.85); color: #334155; padding: 1px 5px; border-radius: 4px; }
+    .map-attr a { color: #1D4ED8; }
+    .stop-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #EEF2F6; }
+    .stop-row:first-child { border-top: 0; }
+    .stop-n { width: 24px; height: 24px; border-radius: 50%; color: #FFFFFF; font-weight: 900; font-size: 12px; display: grid; place-items: center; flex: 0 0 auto; }
+
+    /* ---------- dark mode ---------- */
+    body.dark, body.dark .app { background: #0B1220 !important; color: #E2E8F0; }
+    @media (min-width: 520px) { body.dark { background: #020617 !important; } }
+    body.dark .card, body.dark .tabbar, body.dark .rt, body.dark .route, body.dark .chip-day, body.dark .pill, body.dark .seg-btn, body.dark .inp,
+    body.dark .bill-item, body.dark .who button, body.dark .stepper button, body.dark .sheet, body.dark .stat, body.dark .doc, body.dark .btn.ghost,
+    body.dark .icon-btn, body.dark .tab, body.dark .conv .field { background-color: #162032 !important; border-color: #2A3A52 !important; color: #E2E8F0 !important; }
+    body.dark .tabbar { background: #0F1A2B !important; }
+    body.dark .tab { background: none !important; color: #94A3B8 !important; } body.dark .tab.on { color: #93C5FD !important; }
+    body.dark .chip-day.on, body.dark .pill.on { background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important; }
+    body.dark .seg-btn.on { background: #1E3A8A !important; border-color: #3B82F6 !important; color: #DBEAFE !important; }
+    body.dark .who button.on { background: #4A1D35 !important; border-color: #F472B6 !important; color: #FBCFE8 !important; }
+    body.dark .muted, body.dark .eyebrow, body.dark .lbl, body.dark .tl .sub, body.dark .chip-day .dow, body.dark .rt-label small, body.dark .wx-day small { color: #94A3B8 !important; }
+    body.dark .rt-name, body.dark .rt-label, body.dark .rt-chip, body.dark .conv input, body.dark .check .txt, body.dark .split-name { color: #E2E8F0 !important; }
+    body.dark .rt-chip { background: #22314A !important; } body.dark .rt-chip.map { background: #1E3A8A !important; color: #BFDBFE !important; }
+    body.dark .rt-dot i { background: #0B1220; border-color: #E2E8F0; }
+    body.dark .tl .rail::before { background: #2A3A52; } body.dark .dot { box-shadow: 0 0 0 3px #0B1220; }
+    body.dark .list-row, body.dark .check, body.dark .split-row, body.dark .wx, body.dark .stop-row { border-color: #22314A !important; }
+    body.dark .bar { background: #22314A !important; }
+    body.dark [style*="background: #FFFFFF"] { background-color: #162032 !important; }
+    body.dark [style*="background: #F4F7FA"], body.dark [style*="background: #F1F5F9"] { background-color: #0F1A2B !important; }
+    body.dark [style*="color: #1E293B"] { color: #E2E8F0 !important; }
+    body.dark [style*="color: #334155"] { color: #CBD5E1 !important; }
+    body.dark [style*="color: #526077"] { color: #94A3B8 !important; }
+    body.dark [style*="border-color: #FBCFE8"], body.dark [style*="background: #FDF2F8"], body.dark [style*="background: #FCE7F3"] { background-color: #2A1424 !important; border-color: #5B2140 !important; }
+    body.dark [style*="color: #9D174D"], body.dark [style*="color: #BE185D"], body.dark [style*="color: #7A2418"] { color: #F9A8D4 !important; }
+    body.dark [style*="color: #1D4ED8"] { color: #93C5FD !important; }
+    body.dark .remark { background: #2B2208 !important; border-color: #6B5300 !important; color: #FDE68A !important; } body.dark .remark strong { color: #FEF3C7 !important; }
+    body.dark .red, body.dark .red-btn { background: #2A1018 !important; border-color: #6B1D33 !important; color: #FECDD3 !important; }
+    body.dark .rt-exit, body.dark .tag.go, body.dark .receipt-chip { background: #1E3A8A !important; color: #DBEAFE !important; }
+    body.dark .tag { background: #22314A !important; color: #CBD5E1 !important; }
+    body.dark .mapbox { border-color: #2A3A52; } body.dark .mapbox .tile { filter: brightness(.75) contrast(1.05); }
+    body.dark .by-tag { filter: brightness(.9); }
+    body.dark .add-photo { background: #2A1424 !important; border-color: #9D174D !important; color: #F9A8D4 !important; }
+    body.dark .sheet-grab { background: #334155; }
+    body.dark select.inp option { background: #162032; color: #E2E8F0; }
+  </style>
 </head>
 <body>
 <div id="root"></div>
@@ -319,7 +386,34 @@
         </div>
       </sc-if>
 
-      <h3 class="section-title">Plan</h3>
+      <div class="row" style="align-items: center; margin: 24px 0 10px;">
+        <h3 class="section-title" style="margin: 0;">Plan</h3>
+        <div class="seg" style="grid-template-columns: repeat(2, 64px);" role="group" aria-label="Plan view">
+          <sc-for list="{{ map.views }}" as="mv"><button type="button" class="{{ mv.cls }}" onClick="{{ mv.pick }}" aria-pressed="{{ mv.on }}" style="padding: 6px 0;">{{ mv.label }}</button></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ map.show }}">
+        <sc-if value="{{ map.hasPins }}">
+          <div class="mapbox" role="img" aria-label="{{ map.label }}">
+            <sc-for list="{{ map.tiles }}" as="tl"><img class="tile" src="{{ tl.src }}" alt="" style="left: calc(50% + {{ tl.x }}px); top: {{ tl.y }}px;"></sc-for>
+            <svg class="route-line" aria-hidden="true"><polyline points="{{ map.line }}" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg>
+            <sc-for list="{{ map.pins }}" as="pn"><a class="pin" href="{{ pn.url }}" target="_blank" rel="noopener" aria-label="{{ pn.aria }}" style="left: calc(50% + {{ pn.x }}px); top: {{ pn.y }}px; background: {{ pn.bg }};"><span>{{ pn.n }}</span></a></sc-for>
+            <div class="map-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+          </div>
+          <div class="card" style="margin-top: 10px; padding: 8px 14px;">
+            <sc-for list="{{ map.pins }}" as="pn">
+              <div class="stop-row">
+                <span class="stop-n" style="background: {{ pn.bg }};">{{ pn.n }}</span>
+                <div style="flex: 1; min-width: 0;"><div style="font-weight: 800; font-size: 13.5px;">{{ pn.title }}</div><div class="muted" style="font-size: 12px;">{{ pn.t }}</div></div>
+                <a class="rt-chip map" href="{{ pn.url }}" target="_blank" rel="noopener" aria-label="{{ pn.aria }}">Naver ↗</a>
+              </div>
+            </sc-for>
+          </div>
+          <p class="muted" style="margin: 6px 2px 0; font-size: 11.5px;">Pins are approximate. Tap one to open it in Naver Map.</p>
+        </sc-if>
+        <sc-if value="{{ map.noPins }}"><div class="card"><p class="muted" style="margin: 0;">No mapped stops for this day.</p></div></sc-if>
+      </sc-if>
+      <sc-if value="{{ map.hide }}">
       <ol class="tl">
         <sc-for list="{{ day.items }}" as="it" hint-placeholder-count="6">
           <li>
@@ -358,13 +452,14 @@
           </li>
         </sc-for>
       </ol>
+      </sc-if>
 
       <h3 class="section-title">Memories</h3>
       <div class="card">
         <p class="muted" style="margin: 0 0 10px; font-size: 13px;">Photos and a note from {{ day.label }}. {{ memNote }}</p>
         <div class="photo-grid">
           <sc-for list="{{ day.photos }}" as="ph" hint-placeholder-count="0">
-            <div class="photo"><img src="{{ ph.src }}" alt="{{ ph.alt }}"><button type="button" onClick="{{ ph.remove }}" aria-label="Remove photo">×</button></div>
+            <div class="photo"><img src="{{ ph.src }}" alt="{{ ph.alt }}"><sc-if value="{{ ph.addedBy }}"><span class="{{ ph.byCls }}">{{ ph.addedBy }}</span></sc-if><button type="button" onClick="{{ ph.remove }}" aria-label="Remove photo">×</button></div>
           </sc-for>
           <label class="add-photo">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DB2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>
@@ -443,10 +538,10 @@
         <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #F4F7FA; border-radius: 12px; padding: 8px 10px;">
           <label for="rate" style="font-size: 12.5px; font-weight: 800; color: #334155; white-space: nowrap;">₩10,000 = RM</label>
           <input id="rate" class="inp num" type="number" inputmode="decimal" step="0.01" value="{{ rateInput }}" onChange="{{ onRate }}" style="padding: 6px 8px; width: 90px; background: #FFFFFF;">
-          <button type="button" class="btn ghost" onClick="{{ resetRate }}" style="padding: 6px 10px; font-size: 12px; margin-left: auto;">Reset</button>
+          <button type="button" class="btn ghost" onClick="{{ fx.useLive }}" style="padding: 6px 10px; font-size: 12px; margin-left: auto;">{{ fx.liveBtn }}</button>
         </div>
         <sc-if value="{{ rateErr }}" hint-placeholder-val="{{ false }}"><p class="err">{{ rateErr }}</p></sc-if>
-        <p class="muted" style="margin: 4px 0 0; font-size: 11.5px;">Set this to your card's or money changer's rate. Saved expenses keep the rate they were added with.</p>
+        <p class="muted" style="margin: 4px 0 0; font-size: 11.5px;">{{ fx.formNote }} Saved expenses keep the rate they were added with.</p>
         <p class="lbl" style="margin-top: 12px;">Type</p>
         <div class="seg" style="grid-template-columns: repeat(3, minmax(0, 1fr));" role="group" aria-label="Type">
           <sc-for list="{{ form.cats }}" as="ct" hint-placeholder-count="3">
@@ -591,7 +686,7 @@
           <div class="list-row">
             <div style="flex: 1; min-width: 0;">
               <div style="font-weight: 700;">{{ lg.desc }}</div>
-              <div class="muted" style="font-size: 12px;">{{ lg.meta }}</div>
+              <div class="muted" style="font-size: 12px;">{{ lg.meta }}<sc-if value="{{ lg.addedBy }}"> <span class="{{ lg.byCls }}">added by {{ lg.addedBy }}</span></sc-if></div>
               <sc-if value="{{ lg.receiptUrl }}"><a class="receipt-chip" href="{{ lg.receiptUrl }}" target="_blank" rel="noopener">📎 {{ lg.receiptLabel }}</a></sc-if>
             </div>
             <div style="text-align: right;">
@@ -688,7 +783,7 @@
           <sc-for list="{{ shopItems }}" as="si" hint-placeholder-count="5">
             <div class="{{ si.cls }}" style="cursor: default;">
               <input type="checkbox" id="{{ si.id }}" checked="{{ si.done }}" onChange="{{ si.toggle }}">
-              <label class="txt" for="{{ si.id }}" style="cursor: pointer;">{{ si.item }}<small>{{ si.where }}</small></label>
+              <label class="txt" for="{{ si.id }}" style="cursor: pointer;">{{ si.item }}<sc-if value="{{ si.addedBy }}"><span class="{{ si.byCls }}">{{ si.addedBy }}</span></sc-if><small>{{ si.where }}</small></label>
               <button type="button" class="icon-btn" onClick="{{ si.remove }}" aria-label="{{ si.removeLabel }}">×</button>
             </div>
           </sc-for>
@@ -708,9 +803,15 @@
   <sc-if value="{{ isGuide }}" hint-placeholder-val="{{ false }}">
     <div class="scroll">
       <div class="card" style="margin-top: 8px; display: flex; align-items: center; gap: 12px;">
-        <span class="avatar" style="background: #F472B6; color: #1E293B;">{{ me }}</span>
+        <span class="avatar" style="background: #F472B6; color: #1E293B;">{{ meInitial }}</span>
         <div style="flex: 1; min-width: 0;"><div style="font-weight: 800;">You're {{ me }}</div><div class="muted" style="font-size: 12px;">{{ syncText }}</div></div>
         <button type="button" class="btn ghost" onClick="{{ changeMe }}" style="padding: 6px 12px; font-size: 12.5px;">Switch</button>
+      </div>
+      <div class="card" style="margin-top: 12px; padding: 12px 16px;">
+        <p class="lbl" style="margin: 0 0 6px;">Appearance</p>
+        <div class="seg" style="grid-template-columns: repeat(3, minmax(0, 1fr));" role="group" aria-label="Appearance">
+          <sc-for list="{{ themes }}" as="th"><button type="button" class="{{ th.cls }}" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}">{{ th.label }}</button></sc-for>
+        </div>
       </div>
       <div class="card conv" style="margin-top: 12px;">
         <div class="row" style="margin-bottom: 10px;"><p class="eyebrow">Won → Ringgit</p><span class="muted num" style="font-size: 12px;">₩10,000 ≈ RM {{ rateShow }}</span></div>
@@ -727,16 +828,43 @@
             <button type="button" class="pill" onClick="{{ p.pick }}">{{ p.label }}</button>
           </sc-for>
         </div>
+        <p class="lbl" style="margin: 14px 0 6px;">Rate to use</p>
+        <div class="seg" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="Rate to use">
+          <sc-for list="{{ fx.modes }}" as="fm"><button type="button" class="{{ fm.cls }}" onClick="{{ fm.pick }}" aria-pressed="{{ fm.on }}">{{ fm.label }}</button></sc-for>
+        </div>
+        <p class="muted" style="margin: 6px 0 0; font-size: 12px;">{{ fx.note }}</p>
+      </div>
+
+      <h3 class="section-title">₩ → RM history</h3>
+      <div class="card">
+        <sc-if value="{{ fx.hasHist }}">
+          <div class="row" style="align-items: flex-end;">
+            <div><div class="display num" style="font-size: 26px; line-height: 1;">RM {{ fx.latest }}</div><div class="muted" style="font-size: 12px;">per ₩10,000 · {{ fx.latestDate }}</div></div>
+            <span class="{{ fx.changeCls }}">{{ fx.change }}</span>
+          </div>
+          <img class="fx-chart" src="{{ fx.chart }}" alt="{{ fx.chartAlt }}">
+          <div class="row muted num" style="font-size: 11.5px; margin-top: 2px;"><span>{{ fx.from }}</span><span>{{ fx.to }}</span></div>
+          <div class="seg" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px;" role="group" aria-label="History range">
+            <sc-for list="{{ fx.ranges }}" as="fr"><button type="button" class="{{ fr.cls }}" onClick="{{ fr.pick }}" aria-pressed="{{ fr.on }}">{{ fr.label }}</button></sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px;">
+            <div class="stat"><b class="num">{{ fx.low }}</b><span>lowest</span></div>
+            <div class="stat"><b class="num">{{ fx.avg }}</b><span>average</span></div>
+            <div class="stat"><b class="num">{{ fx.high }}</b><span>highest</span></div>
+          </div>
+          <p class="muted" style="margin: 8px 0 0; font-size: 11.5px;">Mid-market rates (European Central Bank, via Frankfurter). Your card or money changer will be a little worse.</p>
+        </sc-if>
+        <sc-if value="{{ fx.noHist }}"><p class="muted" style="margin: 0; font-size: 13px;">{{ fx.histMsg }}</p></sc-if>
       </div>
 
       <h3 class="section-title">Weather</h3>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
-        <sc-for list="{{ weather }}" as="w" hint-placeholder-count="3">
-          <div class="card" style="padding: 12px;">
-            <div style="font-weight: 700; font-size: 13px;">{{ w.place }}</div>
-            <div class="display num" style="font-size: 24px; font-weight: 700; margin-top: 6px;">{{ w.day }}</div>
-            <div class="muted num" style="font-size: 12px;">night {{ w.night }}</div>
-            <div style="font-size: 11.5px; color: #1D4ED8; font-weight: 700; margin-top: 6px;">{{ w.note }}</div>
+      <div class="card">
+        <p class="muted" style="margin: 0 0 6px; font-size: 12px;">{{ wx.note }}</p>
+        <sc-for list="{{ wx.days }}" as="w">
+          <div class="wx">
+            <span class="wx-ico" role="img" aria-label="{{ w.label }}">{{ w.icon }}</span>
+            <div class="wx-day">{{ w.day }}<small>{{ w.place }} · {{ w.label }}</small></div>
+            <div class="wx-t num">{{ w.temp }}<small>{{ w.extra }}</small></div>
           </div>
         </sc-for>
       </div>
@@ -863,8 +991,8 @@
 <script>
 /* ===================== SETTINGS — paste your Supabase details here ===================== */
 window.TRIP_CONFIG = {
-  supabaseUrl: 'https://ckwcardbgobhadvkbuqh.supabase.co',   // e.g. 'https://abcdefghijkl.supabase.co'
-  supabaseKey: 'sb_publishable_P6W4KXW_B_xfwHW5rV74Uw_eIT0tp81'    // the "anon public" key (or "publishable" key) from Project Settings › API
+  supabaseUrl: 'https://ckwcardbgobhadvkbuqh.supabase.co',
+  supabaseKey: 'sb_publishable_P6W4KXW_B_xfwHW5rV74Uw_eIT0tp81'   // publishable key (safe to be public)
 };
 /* ======================================================================================= */
 window.APP_PROPS = {"startTab": "trip", "previewTime": "", "showWelcome": false};
@@ -1896,6 +2024,125 @@ class Component extends DCLogic {
 window.Component = Component;
 </script>
 <script>
+/* ---- v2 features: pull-to-refresh, who-added tags, dark mode, live weather, live FX + history, map view ---- */
+(function () {
+  const LS = (k, v) => { try { if (v === undefined) { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  const svgUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- theme ---------- */
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme(t) { const dark = t === 'dark' || (t === 'auto' && mq && mq.matches); document.body.classList.toggle('dark', !!dark); const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#0B1220' : '#2563EB'); }
+
+  /* ---------- weather ---------- */
+  const WX_PLACES = { kl: [3.139, 101.6869, 'Kuala Lumpur'], seoul: [37.5665, 126.978, 'Seoul'], nami: [37.7906, 127.5254, 'Nami Island'], dmz: [37.8894, 126.7404, 'DMZ (Paju)'] };
+  const DAY_PLACE = ['kl', 'seoul', 'nami', 'seoul', 'seoul', 'dmz', 'seoul', 'seoul', 'seoul', 'seoul'];
+  const WX_CODES = [[[0], '☀️', 'Clear'], [[1], '🌤️', 'Mostly clear'], [[2], '⛅', 'Partly cloudy'], [[3], '☁️', 'Cloudy'], [[45, 48], '🌫️', 'Fog'], [[51, 53, 55], '🌦️', 'Drizzle'], [[56, 57, 66, 67], '🧊', 'Freezing rain'], [[61, 63, 65], '🌧️', 'Rain'], [[71, 73, 75, 77], '🌨️', 'Snow'], [[80, 81, 82], '🌦️', 'Showers'], [[85, 86], '🌨️', 'Snow showers'], [[95, 96, 99], '⛈️', 'Thunderstorm']];
+  const wxCode = (c) => { const f = WX_CODES.find((x) => x[0].includes(c)); return f ? { icon: f[1], label: f[2] } : { icon: '🌡️', label: 'Forecast' }; };
+  async function fetchWeather(force) {
+    const cached = LS('trip-wx');
+    if (!force && cached && Date.now() - cached.at < 3 * 3600e3) return cached;
+    const keys = Object.keys(WX_PLACES);
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + keys.map((k) => WX_PLACES[k][0]).join(',') + '&longitude=' + keys.map((k) => WX_PLACES[k][1]).join(',') +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max&timezone=auto&forecast_days=16';
+    const r = await fetch(u); if (!r.ok) throw new Error('weather ' + r.status);
+    let j = await r.json(); if (!Array.isArray(j)) j = [j];
+    const data = {};
+    keys.forEach((k, i) => { const d = j[i] && j[i].daily; if (!d) return; data[k] = {}; d.time.forEach((t, n) => { if (d.temperature_2m_max[n] == null) return; data[k][t] = { max: d.temperature_2m_max[n], min: d.temperature_2m_min[n], pop: d.precipitation_probability_max[n], code: d.weather_code[n], wind: d.wind_speed_10m_max[n] }; }); });
+    const out = { at: Date.now(), data }; LS('trip-wx', out); return out;
+  }
+
+  /* ---------- exchange rate ---------- */
+  const isoDay = (d) => d.toISOString().slice(0, 10);
+  async function fetchFx(force) {
+    const cached = LS('trip-fx');
+    if (!force && cached && Date.now() - cached.at < 6 * 3600e3) return cached;
+    const start = isoDay(new Date(Date.now() - 185 * 86400e3));
+    let hist = null;
+    for (const host of ['https://api.frankfurter.dev/v1/', 'https://api.frankfurter.app/']) {
+      try { const r = await fetch(host + start + '..?base=KRW&symbols=MYR'); if (!r.ok) continue; const j = await r.json(); hist = Object.keys(j.rates).sort().map((d) => [d, j.rates[d].MYR]); break; } catch (e) {}
+    }
+    let latest = hist && hist.length ? hist[hist.length - 1][1] : null, date = hist && hist.length ? hist[hist.length - 1][0] : null;
+    try { const r = await fetch('https://open.er-api.com/v6/latest/KRW'); if (r.ok) { const j = await r.json(); if (j.rates && j.rates.MYR) { latest = j.rates.MYR; date = isoDay(new Date(j.time_last_update_unix * 1000)); } } } catch (e) {}
+    if (!latest) throw new Error('fx unavailable');
+    const out = { at: Date.now(), latest, date, hist: hist || [] }; LS('trip-fx', out); return out;
+  }
+  function fxChart(pts) {
+    const W = 320, H = 110, P = 6;
+    const vs = pts.map((p) => p[1] * 10000), lo = Math.min(...vs), hi = Math.max(...vs), span = (hi - lo) || 1;
+    const xy = vs.map((v, i) => [P + (W - 2 * P) * (pts.length === 1 ? 0.5 : i / (pts.length - 1)), P + (H - 2 * P) * (1 - (v - lo) / span)]);
+    const line = xy.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const last = xy[xy.length - 1];
+    return svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6" stop-opacity=".28"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></linearGradient></defs>' +
+      '<polygon points="' + P + ',' + (H - P) + ' ' + line + ' ' + (W - P) + ',' + (H - P) + '" fill="url(#g)"/><polyline points="' + line + '" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4.5" fill="#F472B6" stroke="#FFFFFF" stroke-width="2"/></svg>');
+  }
+
+  /* ---------- map ---------- */
+  const HOTEL = [37.4979, 127.0276, 'Gangnam Station'], ICN1 = [37.4490, 126.4510, 'Incheon Airport Terminal 1'], ICN2 = [37.4602, 126.4407, 'Incheon Airport Terminal 2'], KLIA = [2.7456, 101.7072, 'KLIA Terminal 1'];
+  const GEO = [
+    [/KLIA|KE 428|Check-in & lounge/, KLIA], [/Land at Incheon|Immigration/, ICN1], [/AREX|Flight & baggage|KE 427/, ICN2],
+    [/hotel|Check-in & dinner/i, HOTEL], [/Lotte Dept/, [37.5648, 126.9817, 'Lotte Department Store Myeongdong']], [/^Myeongdong/, [37.5636, 126.985, 'Myeongdong']],
+    [/Namdaemun/, [37.5592, 126.9776, 'Namdaemun Market']], [/Olive Young/, [37.5633, 126.9873, 'Myeongdong Cathedral']],
+    [/ITX 2009/, [37.5804, 127.0469, 'Cheongnyangni Station']], [/Skyline Zipwire|ITX 2024/, [37.8146, 127.5106, 'Gapyeong Station']], [/Zipline/, [37.8135, 127.5257, 'Gapyeong Zipwire']],
+    [/island|Nami/i, [37.7906, 127.5254, 'Nami Island']], [/Lotte World/, [37.5111, 127.0982, 'Lotte World']],
+    [/National Museum/, [37.5239, 126.9803, 'National Museum of Korea']], [/War Memorial/, [37.5365, 126.9772, 'War Memorial of Korea']], [/Itaewon/, [37.5345, 126.9946, 'Itaewon']],
+    [/Meet DMZ|Drop-off at Hongik/, [37.5572, 126.9245, 'Hongik University Station']], [/DMZ join-in/, [37.8894, 126.7404, 'Imjingak']], [/Ongsimi/, [37.559, 126.924, 'Ongsimi Hongdae']],
+    [/Hanbok fitting/, [37.577, 126.9745, 'Hanboknam Gyeongbokgung']], [/Changing of the guards/, [37.5759, 126.9768, 'Gyeongbokgung']], [/Folk Museum/, [37.5818, 126.9792, 'National Folk Museum of Korea']],
+    [/Bukchon/, [37.5826, 126.985, 'Bukchon Hanok Village']], [/Gwanghwamun/, [37.5725, 126.9769, 'Gwanghwamun Square']], [/Gwangjang/, [37.5701, 126.9996, 'Gwangjang Market']],
+    [/Gyeongdong/, [37.5797, 127.0399, 'Gyeongdong Market']], [/Majang/, [37.5664, 127.0436, 'Majang Meat Market']], [/^Seongsu/, [37.5445, 127.0557, 'Seongsu']], [/^Dongdaemun/, [37.5665, 127.0092, 'Dongdaemun Design Plaza']],
+    [/Royal Tombs/, [37.5087, 127.0489, 'Seolleung Royal Tombs']], [/COEX/, [37.5116, 127.0595, 'Starfield COEX Mall']], [/^Apgujeong/, [37.5245, 127.0352, 'Dosan Park']],
+    [/Hyundai Seoul/, [37.5259, 126.9284, 'The Hyundai Seoul']], [/Hongdae/, [37.5563, 126.9236, 'Hongdae']], [/ZETTAPLEX/, [37.5547, 126.9707, 'Seoul Station']]
+  ];
+  const PIN_BG = { flight: '#2563EB', transit: '#0369A1', food: '#DB2777', sight: '#1E293B', shop: '#7C3AED', rest: '#64748B' };
+  const merc = (lat, lng, z) => { const s = 256 * Math.pow(2, z), r = lat * Math.PI / 180; return [(lng + 180) / 360 * s, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s]; };
+  function buildMap(items, dayLabel) {
+    const pins = [];
+    items.forEach((it, i) => {
+      const g = GEO.find((x) => x[0].test(it.title)); if (!g) return;
+      const [lat, lng, name] = g[1];
+      const prev = pins.find((p) => p.lat === lat && p.lng === lng);
+      if (prev) { prev.nums.push(i + 1); prev.titles.push(it.title); prev.times.push(it.t); return; }
+      pins.push({ lat, lng, name, nums: [i + 1], titles: [it.title], times: [it.t], bg: PIN_BG[it.k] || '#1E293B' });
+    });
+    if (!pins.length) return { hasPins: false, noPins: true, pins: [], tiles: [] };
+    const W = 320, H = 280, PAD = 48;
+    let z = 15;
+    for (; z > 6; z--) { const pts = pins.map((p) => merc(p.lat, p.lng, z)); const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); if (Math.max(...xs) - Math.min(...xs) <= W - 2 * PAD && Math.max(...ys) - Math.min(...ys) <= H - 2 * PAD) break; }
+    const pts = pins.map((p) => merc(p.lat, p.lng, z));
+    const cx = (Math.min(...pts.map((p) => p[0])) + Math.max(...pts.map((p) => p[0]))) / 2, cy = (Math.min(...pts.map((p) => p[1])) + Math.max(...pts.map((p) => p[1]))) / 2;
+    const tiles = [], n = Math.pow(2, z);
+    for (let tx = Math.floor((cx - 260) / 256); tx <= Math.floor((cx + 260) / 256); tx++) for (let ty = Math.floor((cy - H / 2) / 256); ty <= Math.floor((cy + H / 2) / 256); ty++) {
+      if (ty < 0 || ty >= n) continue;
+      tiles.push({ src: 'https://tile.openstreetmap.org/' + z + '/' + ((tx % n) + n) % n + '/' + ty + '.png', x: Math.round(tx * 256 - cx), y: Math.round(ty * 256 - cy + H / 2) });
+    }
+    const out = pins.map((p, i) => { const q = pts[i]; const label = p.nums.join('·');
+      return { n: label, x: Math.round(q[0] - cx), y: Math.round(q[1] - cy + H / 2), bg: p.bg, title: p.titles.join(' / '), t: p.times.join(' · ') + ' · ' + p.name,
+        url: 'https://map.naver.com/p/search/' + encodeURIComponent(p.name), aria: 'Stop ' + label + ': ' + p.titles.join(', ') + ' — open in Naver Map' }; });
+    return { hasPins: true, noPins: false, tiles, pins: out, line: out.map((p) => p.x + ',' + p.y).join(' '), label: 'Map of ' + dayLabel + ' with ' + out.length + ' stops' };
+  }
+
+  /* ---------- pull to refresh ---------- */
+  function setupPTR(onRefresh) {
+    const ind = document.createElement('div'); ind.id = 'ptr'; ind.setAttribute('aria-live', 'polite'); ind.textContent = '↓ Pull to sync'; document.body.appendChild(ind);
+    const hide = () => { ind.style.transform = 'translate(-50%, -60px)'; };
+    let y0 = null, d = 0, busy = false;
+    document.addEventListener('touchstart', (e) => { const el = e.target.closest && e.target.closest('.scroll'); if (!busy && el && el.scrollTop <= 0 && !e.target.closest('.mapbox')) { y0 = e.touches[0].clientY; d = 0; } else y0 = null; }, { passive: true });
+    document.addEventListener('touchmove', (e) => { if (y0 == null) return; d = e.touches[0].clientY - y0; if (d > 8) { ind.style.transform = 'translate(-50%, ' + (Math.min(d / 2, 66) - 50) + 'px)'; ind.textContent = d > 110 ? '↻ Release to sync' : '↓ Pull to sync'; } }, { passive: true });
+    document.addEventListener('touchend', async () => {
+      if (y0 == null) return; const go = d > 110; y0 = null;
+      if (!go) return hide();
+      busy = true; ind.textContent = 'Syncing…'; ind.style.transform = 'translate(-50%, 14px)';
+      try { await onRefresh(); ind.textContent = '✓ Up to date'; } catch (e) { ind.textContent = 'Offline — try again later'; }
+      setTimeout(() => { hide(); busy = false; }, 1000);
+    });
+  }
+
+  window.TripFeatures = { LS, applyTheme, mq, fetchWeather, fetchFx, fxChart, wxCode, WX_PLACES, DAY_PLACE, buildMap, setupPTR };
+})();
+
+</script>
+<script>
 /* ---- Shared-trip layer: who am I, syncing, uploads, receipts, CSV ---- */
 (function () {
   const S = window.TripSync;
@@ -1961,10 +2208,38 @@ window.Component = Component;
       if (st.me) { st.form = Object.assign({}, st.form, { payer: st.me }); st.shopWho = st.me; }
       if (S.on) Object.assign(st, derive(st.me || 'Diana'));
       this.cache = {};
+      const F = window.TripFeatures;
+      st.theme = F.LS('trip-theme') || 'auto';
+      st.planView = F.LS('trip-planView') || 'list';
+      st.wx = F.LS('trip-wx'); st.wxErr = false;
+      st.fx = F.LS('trip-fx'); st.fxErr = false; st.fxRange = '3M';
+      st.rateMode = F.LS('trip-rateMode') || 'live';
+      st.myRate = F.LS('trip-myRate') || st.rate10k || '30.64';
+      if (st.rateMode === 'live' && st.fx && st.fx.latest) st.rate10k = (st.fx.latest * 10000).toFixed(2);
       S.onChange(() => this.applyRemote());
     }
 
-    componentDidMount() { if (S.on && S.code && this.state.me) S.start(); }
+    componentDidMount() {
+      if (S.on && S.code && this.state.me) S.start();
+      const F = window.TripFeatures;
+      F.applyTheme(this.state.theme);
+      if (F.mq && F.mq.addEventListener) F.mq.addEventListener('change', () => F.applyTheme(this.state.theme));
+      F.setupPTR(() => Promise.all([S.on ? S.pull() : Promise.resolve(), this.loadWx(true), this.loadFx(true)]));
+      this.loadWx(false); this.loadFx(false);
+    }
+    loadWx(force) { return window.TripFeatures.fetchWeather(force).then((wx) => this.setState({ wx, wxErr: false })).catch(() => this.setState({ wxErr: true })); }
+    loadFx(force) {
+      return window.TripFeatures.fetchFx(force).then((fx) => {
+        const patch = { fx, fxErr: false };
+        if (this.state.rateMode === 'live') patch.rate10k = (fx.latest * 10000).toFixed(2);
+        this.setState(patch);
+      }).catch(() => this.setState({ fxErr: true }));
+    }
+    setRateMode(mode) {
+      const F = window.TripFeatures; F.LS('trip-rateMode', mode);
+      const fx = this.state.fx;
+      this.setState({ rateMode: mode, rate10k: mode === 'live' && fx && fx.latest ? (fx.latest * 10000).toFixed(2) : (this.state.myRate || '30.64') });
+    }
 
     applyRemote() {
       this._remote = true;
@@ -1977,6 +2252,9 @@ window.Component = Component;
     onStateChange(prev, next) {
       if (!S.on || this._remote || !next.me || !S.code) return;
       const by = next.me;
+      // tag new items with who added them
+      const pb = byId(prev.added); (next.added || []).forEach((e) => { if (!pb[e.id] && !e.addedBy) e.addedBy = by; });
+      const pshop = flat(prev.shop, 'owner'); Object.keys(next.shop || {}).forEach((o) => (next.shop[o] || []).forEach((it) => { if (!pshop[it.id] && !it.addedBy) it.addedBy = by; }));
       if (prev.added !== next.added) diffMaps(byId(prev.added), byId(next.added), 'exp', (k) => 'exp:' + k, (k, v) => v, by);
       if (prev.paid !== next.paid) diffMaps(byId(prev.paid), byId(next.paid), 'pay', (k) => 'pay:' + k, (k, v) => v, by);
       if (prev.shop !== next.shop) {
@@ -2005,7 +2283,7 @@ window.Component = Component;
           const blob = await resizeImage(f, 1280, 0.82);
           const src = await S.upload('photos', blob, 'jpg');
           const id = Date.now() + Math.random();
-          this.setState((st) => ({ photos: { ...st.photos, [dayKey]: [...(st.photos[dayKey] || []), { id, src, by: st.me }] } }));
+          this.setState((st) => ({ photos: { ...st.photos, [dayKey]: [...(st.photos[dayKey] || []), { id, src, by: st.me, addedBy: st.me }] } }));
         } catch (e) { alert('Photo upload failed — check your connection and try again.'); }
       });
     }
@@ -2022,7 +2300,7 @@ window.Component = Component;
           setErr('Uploading ' + f.name + '…');
           const ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || (f.type === 'application/pdf' ? 'pdf' : 'jpg');
           const link = await S.upload('docs', f, ext.toLowerCase());
-          const doc = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, size: f.size, type: f.type || 'application/pdf', added: Date.now(), data: link };
+          const doc = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, size: f.size, type: f.type || 'application/pdf', added: Date.now(), data: link, addedBy: this.state.me };
           this.setState((st) => ({ docs: { ...st.docs, [bid]: [...(st.docs[bid] || []), doc] }, docErr: { ...st.docErr, [bid]: '' } }));
         } catch (e) { setErr('Upload failed — check your connection and try again.'); }
       });
@@ -2059,7 +2337,70 @@ window.Component = Component;
         }
       };
       v.logged = v.logged.map((lg, i) => { const e = this.state.added[i] || {}; return Object.assign(lg, { receiptUrl: e.receipt ? e.receipt.url : '', receiptLabel: e.receipt ? (e.receipt.kind === 'PDF' ? 'Receipt (PDF)' : 'Receipt') : '', by: '' }); });
+      const F = window.TripFeatures, tagOn = S.on;
+      const byCls = (n) => (n ? 'by-tag p-' + n : '');
+      // who-added tags
+      v.logged.forEach((lg, i) => { const e = this.state.added[i] || {}; lg.addedBy = tagOn ? (e.addedBy || '') : ''; lg.byCls = byCls(lg.addedBy); });
+      const shopArr = (this.state.shop || {})[this.state.shopWho] || [];
+      (v.shopItems || []).forEach((si, i) => { const it = shopArr[i] || {}; si.addedBy = tagOn ? (it.addedBy || '') : ''; si.byCls = byCls(si.addedBy); });
+      const allPhotos = [].concat(...Object.values(this.state.photos || {}));
+      (v.day.photos || []).forEach((ph) => { const o = allPhotos.find((x) => x.src === ph.src) || {}; ph.addedBy = tagOn ? (o.addedBy || o.by || '') : ''; ph.byCls = byCls(ph.addedBy); });
+      (v.bookings || []).forEach((bk) => { const ds = (this.state.docs || {})[bk.id] || []; (bk.docs || []).forEach((dc, i) => { const who = tagOn && ds[i] ? (ds[i].addedBy || ds[i].by || '') : ''; if (who) dc.meta += ' · ' + who; }); });
+
+      // theme
+      const themes = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, on: st.theme === k, cls: 'seg-btn' + (st.theme === k ? ' on' : ''), pick: () => { F.LS('trip-theme', k); F.applyTheme(k); this.setState({ theme: k }); } }));
+
+      // weather
+      const daysData = this.data();
+      const wxd = st.wx && st.wx.data;
+      const wxFor = (i) => { const k = F.DAY_PLACE[i]; const date = '2026-12-' + String(5 + i).padStart(2, '0'); return wxd && wxd[k] && wxd[k][date] ? Object.assign({ place: F.WX_PLACES[k][2] }, wxd[k][date]) : null; };
+      const fmtT = (x) => Math.round(x).toString().replace('-', '−');
+      const wxDays = daysData.map((d, i) => { const w = wxFor(i); const c = w ? F.wxCode(w.code) : null;
+        return w ? { day: d.dow + ' ' + d.date + ' Dec', place: w.place, icon: c.icon, label: c.label, temp: fmtT(w.min) + '° / ' + fmtT(w.max) + '°', extra: (w.pop != null ? '💧' + w.pop + '%' : '') + (w.wind != null ? ' · 💨' + Math.round(w.wind) + ' km/h' : '') }
+          : { day: d.dow + ' ' + d.date + ' Dec', place: F.WX_PLACES[F.DAY_PLACE[i]][2], icon: '📅', label: 'Forecast not out yet', temp: (d.weather.split(' · ').find((x) => /°/.test(x)) || '—').replace(/^.*?(\d)/, '$1'), extra: 'from your sheet' }; });
+      const liveCount = wxDays.filter((x) => x.icon !== '📅').length;
+      const wx = { days: wxDays, note: liveCount ? 'Live forecast (Open-Meteo)' + (st.wx ? ' · updated ' + new Date(st.wx.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') + (liveCount < 10 ? ' · later days fill in as they come within ~2 weeks.' : '') : (st.wxErr ? 'Can’t load the live forecast right now — showing your sheet’s averages.' : 'Loading the live forecast…') };
+      const todayIdx = daysData.findIndex((d) => d.label === v.day.label);
+      const wNow = todayIdx >= 0 ? wxFor(todayIdx) : null;
+      if (wNow) { const c = F.wxCode(wNow.code); v.day.weather = c.icon + ' ' + fmtT(wNow.min) + '–' + fmtT(wNow.max) + '°C' + (wNow.pop >= 30 ? ' · 💧' + wNow.pop + '%' : ''); }
+
+      // exchange rate
+      const fxs = st.fx;
+      const r10 = (x) => (x * 10000).toFixed(2);
+      const rangeDays = { '1M': 31, '3M': 92, '6M': 185 }[st.fxRange];
+      const cutoff = new Date(Date.now() - rangeDays * 86400e3).toISOString().slice(0, 10);
+      const hist = fxs && fxs.hist ? fxs.hist.filter((h) => h[0] >= cutoff) : [];
+      const vals = hist.map((h) => h[1]);
+      const chg = hist.length > 1 ? (hist[hist.length - 1][1] - hist[0][1]) / hist[0][1] * 100 : 0;
+      const fmtD = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+      const liveR = fxs && fxs.latest ? r10(fxs.latest) : null;
+      const fx = {
+        modes: [['live', 'Live rate'], ['mine', 'My rate']].map(([k, l]) => ({ label: l, on: st.rateMode === k, cls: 'seg-btn' + (st.rateMode === k ? ' on' : ''), pick: () => this.setRateMode(k) })),
+        note: st.rateMode === 'live' ? (liveR ? 'Using the live mid-market rate: ₩10,000 = RM ' + liveR + ' (' + fmtD(fxs.date) + ').' : 'Live rate unavailable right now — using your rate RM ' + (st.myRate || '30.64') + '.')
+          : 'Using your rate: RM ' + (st.myRate || '30.64') + (liveR ? '. Live is RM ' + liveR + '.' : '.'),
+        formNote: st.rateMode === 'live' && liveR ? 'Live rate from ' + fmtD(fxs.date) + '. Type a number to use your own card or money-changer rate.' : 'Your own rate.' + (liveR ? ' Tap “Use live” for today’s RM ' + liveR + '.' : ''),
+        liveBtn: st.rateMode === 'live' && liveR ? 'Live ✓' : 'Use live',
+        useLive: () => this.setRateMode('live'),
+        hasHist: hist.length > 1, noHist: hist.length <= 1,
+        histMsg: st.fxErr ? 'Can’t load rate history right now (offline?). Pull down to try again.' : 'Loading rate history…',
+        latest: liveR || '', latestDate: fxs ? fmtD(fxs.date) : '',
+        change: (chg >= 0 ? '▲ ' : '▼ ') + Math.abs(chg).toFixed(1) + '% in ' + st.fxRange.replace('M', ' mo'), changeCls: chg >= 0 ? 'tag go' : 'tag',
+        chart: hist.length > 1 ? F.fxChart(hist) : '', chartAlt: hist.length > 1 ? 'Line chart of ringgit per ₩10,000 from ' + fmtD(hist[0][0]) + ' to ' + fmtD(hist[hist.length - 1][0]) + ', between RM ' + r10(Math.min(...vals)) + ' and RM ' + r10(Math.max(...vals)) : '',
+        from: hist.length ? fmtD(hist[0][0]) : '', to: hist.length ? fmtD(hist[hist.length - 1][0]) : '',
+        low: vals.length ? r10(Math.min(...vals)) : '', high: vals.length ? r10(Math.max(...vals)) : '', avg: vals.length ? r10(vals.reduce((a, b) => a + b, 0) / vals.length) : '',
+        ranges: ['1M', '3M', '6M'].map((k) => ({ label: k.replace('M', ' month' + (k === '1M' ? '' : 's')), on: st.fxRange === k, cls: 'seg-btn' + (st.fxRange === k ? ' on' : ''), pick: () => this.setState({ fxRange: k }) }))
+      };
+      v.onRate = (e) => { const val = e.target.value; F.LS('trip-rateMode', 'mine'); F.LS('trip-myRate', val); this.setState({ rate10k: val, myRate: val, rateMode: 'mine' }); };
+
+      // map
+      const mapData = st.planView === 'map' ? F.buildMap(v.day.items, v.day.label) : { hasPins: false, noPins: false, pins: [], tiles: [] };
+      const map = Object.assign(mapData, {
+        show: st.planView === 'map', hide: st.planView !== 'map',
+        views: [['list', 'List'], ['map', 'Map']].map(([k, l]) => ({ label: l, on: st.planView === k, cls: 'seg-btn' + (st.planView === k ? ' on' : ''), pick: () => { F.LS('trip-planView', k); this.setState({ planView: k }); } }))
+      });
+
       return Object.assign(v, {
+        themes, wx, fx, map,
         showJoin: needJoin,
         showWelcome: !needJoin && v.showWelcome,
         showApp: !needJoin && v.showApp,
@@ -2087,7 +2428,7 @@ window.Component = Component;
             if (S.on) S.start();
           }
         },
-        me: st.me || '',
+        me: st.me || '', meInitial: st.me === 'CL' ? 'CL' : (st.me || '?')[0],
         changeMe: () => { this.setState({ me: null, joinName: st.me }); },
         syncText: statusText, syncCls: 'sync-dot s-' + st.syncStatus,
         syncNow: () => { if (S.on) S.pull(); },
