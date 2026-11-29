@@ -557,6 +557,19 @@
         <p class="muted num" style="margin: 8px 0 0; font-size: 12.5px;">Your share ₩{{ food.mine }} · group ₩{{ food.group }} of ₩200,000</p>
       </div>
 
+      <div class="card" style="margin-top: 12px;">
+        <div class="row" style="align-items: center;"><p class="eyebrow" style="color: #15803D;">💵 Your won cash</p><sc-if value="{{ cashLeft.has }}"><button type="button" class="btn ghost" onClick="{{ cashLeft.reset }}" style="padding: 4px 10px; font-size: 11.5px;">Reset</button></sc-if></div>
+        <sc-if value="{{ cashLeft.has }}">
+          <div class="row" style="margin-top: 6px;"><div class="display num" style="font-size: 28px; line-height: 1;">₩{{ cashLeft.left }}</div><div class="muted" style="font-size: 12.5px; text-align: right;">{{ cashLeft.leftLabel }}</div></div>
+          <div class="bar"><div style="width: {{ cashLeft.pct }}%; background: #16A34A;"></div></div>
+          <p class="muted num" style="margin: 6px 0 0; font-size: 12px;">Changed ₩{{ cashLeft.changed }} · spent in cash ₩{{ cashLeft.spent }}</p>
+          <sc-if value="{{ cashLeft.low }}"><p class="err" style="margin-top: 6px;">Running low — time to find a money changer or ATM.</p></sc-if>
+        </sc-if>
+        <sc-if value="{{ cashLeft.none }}"><p class="muted" style="margin: 6px 0 0; font-size: 12.5px;">Add the won you changed, and the app counts down as you log cash expenses.</p></sc-if>
+        <div style="display: flex; gap: 6px; margin-top: 10px;"><label class="sr" for="cash-add">Won cash changed</label><input id="cash-add" class="inp num" type="number" inputmode="numeric" placeholder="₩ changed, e.g. 500000" value="{{ cashLeft.input }}" onChange="{{ cashLeft.onInput }}" style="flex: 1; min-width: 0;"><button type="button" class="btn ghost" onClick="{{ cashLeft.add }}">+ Add</button></div>
+        <sc-if value="{{ cashLeft.hasOthers }}"><div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"><sc-for list="{{ cashLeft.others }}" as="co"><span class="muted num" style="font-size: 12px; font-weight: 700;"><img class="av-xs" src="{{ co.av }}" alt="">{{ co.name }} {{ co.left }}</span></sc-for></div></sc-if>
+      </div>
+
       <h3 class="section-title">Add an expense</h3>
       <div class="card">
         <label class="lbl" for="exdesc">What was it?</label>
@@ -607,6 +620,28 @@
             <button type="button" class="{{ py.cls }}" onClick="{{ py.pick }}" aria-pressed="{{ py.on }}"><img class="av" src="{{ py.av }}" alt="">{{ py.label }}</button>
           </sc-for>
         </div>
+        <p class="lbl" style="margin-top: 12px;">Paid with</p>
+        <div class="seg" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="Paid with">
+          <sc-for list="{{ pay.methods }}" as="pm"><button type="button" class="{{ pm.cls }}" onClick="{{ pm.pick }}" aria-pressed="{{ pm.on }}">{{ pm.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ pay.isCard }}">
+          <p class="lbl" style="margin-top: 10px;">{{ pay.payer }}'s card</p>
+          <div class="pills" style="margin: 0;">
+            <sc-for list="{{ pay.cards }}" as="pc"><span style="display: inline-flex; align-items: center; gap: 2px;"><button type="button" class="{{ pc.cls }}" onClick="{{ pc.pick }}" aria-pressed="{{ pc.on }}">💳 {{ pc.label }}</button><button type="button" class="icon-btn" onClick="{{ pc.remove }}" aria-label="{{ pc.removeLabel }}" style="width: 24px; height: 24px; font-size: 12px;">×</button></span></sc-for>
+            <sc-if value="{{ pay.formClosed }}"><button type="button" class="pill" onClick="{{ pay.open }}" style="border-style: dashed;">+ Add card</button></sc-if>
+          </div>
+          <sc-if value="{{ pay.formOpen }}">
+            <div class="bill-item" style="margin-top: 8px;">
+              <div style="display: flex; gap: 6px;">
+                <div style="flex: 1; min-width: 0;"><label class="lbl" for="card-name">Card nickname</label><input id="card-name" class="inp" type="text" placeholder="e.g. Wise, Maybank Visa" value="{{ pay.name }}" onChange="{{ pay.onName }}"></div>
+                <div style="width: 92px;"><label class="lbl" for="card-l4">Last 4 (optional)</label><input id="card-l4" class="inp num" type="text" inputmode="numeric" maxlength="4" placeholder="1234" value="{{ pay.last4 }}" onChange="{{ pay.onLast4 }}"></div>
+              </div>
+              <p class="muted" style="margin: 6px 0 0; font-size: 11.5px;">Never type the full card number — a nickname is all the app needs.</p>
+              <sc-if value="{{ pay.err }}"><p class="err">{{ pay.err }}</p></sc-if>
+              <div style="display: flex; gap: 8px; margin-top: 8px;"><button type="button" class="btn" onClick="{{ pay.save }}" style="flex: 1; padding: 9px;">Save card</button><button type="button" class="btn ghost" onClick="{{ pay.close }}">Cancel</button></div>
+            </div>
+          </sc-if>
+        </sc-if>
         <p class="lbl" style="margin-top: 12px;">How to split</p>
         <div class="seg" role="group" aria-label="How to split">
           <sc-for list="{{ form.modes }}" as="md" hint-placeholder-count="4">
@@ -759,7 +794,7 @@
         <sc-if value="{{ spend.none }}"><p class="muted" style="margin: 0; font-size: 13px;">Charts appear once the group logs spending on the trip.</p></sc-if>
         <sc-if value="{{ spend.has }}">
           <div class="row" style="align-items: flex-end;"><div><div class="display num" style="font-size: 26px; line-height: 1;">RM {{ spend.total }}</div><div class="muted num" style="font-size: 12px;">₩{{ spend.totalK }} · {{ spend.countText }}</div></div></div>
-          <div class="seg" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 6px;" role="group" aria-label="Summary view">
+          <div class="seg" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 0 6px;" role="group" aria-label="Summary view">
             <sc-for list="{{ spend.views }}" as="sv"><button type="button" class="{{ sv.cls }}" onClick="{{ sv.pick }}" aria-pressed="{{ sv.on }}">{{ sv.label }}</button></sc-for>
           </div>
           <p class="muted" style="margin: 0 0 4px; font-size: 12px;">{{ spend.hint }}</p>
@@ -883,6 +918,27 @@
           <sc-for list="{{ themes }}" as="th"><button type="button" class="{{ th.cls }}" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}">{{ th.label }}</button></sc-for>
         </div>
       </div>
+      <sc-if value="{{ passcode.show }}">
+        <div class="card" style="margin-top: 12px; padding: 12px 16px;">
+          <div class="row" style="align-items: center;">
+            <div><p class="lbl" style="margin: 0;">Trip passcode</p><span class="{{ passcode.strengthCls }}">{{ passcode.strength }}</span></div>
+            <sc-if value="{{ passcode.closed }}"><button type="button" class="btn ghost" onClick="{{ passcode.toggle }}" style="padding: 6px 12px; font-size: 12.5px;">Change</button></sc-if>
+          </div>
+          <sc-if value="{{ passcode.weak }}"><p class="err" style="margin-top: 8px;">Your passcode is short and easier to guess. Change it to something longer.</p></sc-if>
+          <sc-if value="{{ passcode.open }}">
+            <label class="lbl" for="pc-a" style="margin-top: 10px;">New passcode (10+ characters)</label>
+            <input id="pc-a" class="inp" type="text" autocomplete="off" autocapitalize="off" placeholder="e.g. kimchi-hanbok-2026" value="{{ passcode.a }}" onChange="{{ passcode.onA }}">
+            <label class="lbl" for="pc-b" style="margin-top: 8px;">Type it again</label>
+            <input id="pc-b" class="inp" type="text" autocomplete="off" autocapitalize="off" value="{{ passcode.b }}" onChange="{{ passcode.onB }}">
+            <sc-if value="{{ passcode.err }}"><p class="err" role="alert">{{ passcode.err }}</p></sc-if>
+            <div style="display: flex; gap: 8px; margin-top: 10px;">
+              <button type="button" class="btn" onClick="{{ passcode.save }}" style="flex: 1;">{{ passcode.btn }}</button>
+              <button type="button" class="btn ghost" onClick="{{ passcode.toggle }}">Cancel</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ passcode.msg }}"><p class="ok" role="status">{{ passcode.msg }}</p></sc-if>
+        </div>
+      </sc-if>
       <h3 class="section-title">Taxi card</h3>
       <div class="card">
         <p class="eyebrow">Our hotel</p>
@@ -1345,8 +1401,15 @@ window.APP_PROPS = {"startTab": "trip", "previewTime": "", "showWelcome": false}
     const r = await fetch(url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: headers({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
     const text = await r.text();
     if (!r.ok) { const err = new Error(text || r.statusText); err.status = r.status; err.badCode = /bad code/i.test(text); throw err; }
-    return text ? JSON.parse(text) : null;
+    const out = text ? JSON.parse(text) : null;
+    // the upgraded database answers a wrong/blocked passcode with a marker instead of an error
+    const first = Array.isArray(out) ? out[0] : out;
+    const mark = typeof first === 'string' ? first : (first && (first.id || first.mime)) || '';
+    if (mark === '__bad__' || mark === '__locked__') { const err = new Error(mark); err.badCode = mark === '__bad__'; err.locked = mark === '__locked__'; throw err; }
+    return out;
   }
+  const b64Of = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+  const fileCacheKey = (id) => new URL('__file/' + encodeURIComponent(id), location.href).href;
 
   const S = {
     on,
@@ -1365,7 +1428,42 @@ window.APP_PROPS = {"startTab": "trip", "previewTime": "", "showWelcome": false}
       Object.keys(this.queue).forEach((id) => { all[id] = this.queue[id]; });
       return Object.values(all).filter((r) => r && !r.deleted);
     },
-    async check(code) { return !!(await rpc('trip_check', { code })); },
+    async check(code) {
+      const r = await rpc('trip_check', { code });
+      if (r === 'locked') { const err = new Error('locked'); err.locked = true; throw err; }
+      return r === true || r === 'ok';
+    },
+    async setPasscode(newCode) {
+      const r = await rpc('trip_set_passcode', { code: this.code, new_code: newCode });
+      if (r === 'locked') { const err = new Error('locked'); err.locked = true; throw err; }
+      if (r !== 'ok' && r !== true) throw new Error('bad');
+      this.setCode(newCode.trim());
+      return true;
+    },
+    privateFiles: null,
+    async putFile(blob, name, folder, ext) {
+      const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + (ext ? '.' + ext : '');
+      try {
+        await rpc('trip_file_put', { code: this.code, p_id: id, p_mime: blob.type || 'application/octet-stream', p_name: name || id, p_b64: await b64Of(blob), p_by: '' });
+        this.privateFiles = true;
+        try { const c = await caches.open('kawan-files'); await c.put(fileCacheKey(id), new Response(blob, { headers: { 'Content-Type': blob.type || 'application/octet-stream' } })); } catch (e) {}
+        return 'file:' + id;
+      } catch (e) {
+        if (e.status === 404 && this.privateFiles !== true) { this.privateFiles = false; return this.upload(folder || 'files', blob, ext); }  // database not upgraded yet
+        throw e;
+      }
+    },
+    async getFile(id) {
+      try { const c = await caches.open('kawan-files'); const hit = await c.match(fileCacheKey(id)); if (hit) return await hit.blob(); } catch (e) {}
+      const rows = await rpc('trip_file_get', { code: this.code, p_id: id });
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (!row || !row.b64) throw new Error('missing');
+      const bin = atob(row.b64), arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const blob = new Blob([arr], { type: row.mime || 'application/octet-stream' });
+      try { const c = await caches.open('kawan-files'); await c.put(fileCacheKey(id), new Response(blob, { headers: { 'Content-Type': blob.type } })); } catch (e) {}
+      return blob;
+    },
     setCode(code) { this.code = code; LS('trip-code', code); },
     put(row) {
       this.queue[row.id] = row;
@@ -1388,7 +1486,7 @@ window.APP_PROPS = {"startTab": "trip", "previewTime": "", "showWelcome": false}
         LS('trip-items', this.items); LS('trip-queue', this.queue);
         this.setStatus(Object.keys(this.queue).length ? 'saving' : 'synced');
       } catch (e) {
-        this.setStatus(e.badCode ? 'badcode' : 'offline');
+        this.setStatus(e.locked ? 'locked' : e.badCode ? 'badcode' : 'offline');
       } finally { this.flushing = false; }
       if (Object.keys(this.queue).length && this.status === 'saving') { clearTimeout(this.timers.flush); this.timers.flush = setTimeout(() => this.flush(), 1500); }
     },
@@ -1406,7 +1504,7 @@ window.APP_PROPS = {"startTab": "trip", "previewTime": "", "showWelcome": false}
         this.lastSeen = max; LS('trip-lastSeen', max);
         if (changed) { LS('trip-items', this.items); this.emit(); }
         if (Object.keys(this.queue).length) this.flush(); else this.setStatus('synced');
-      } catch (e) { this.setStatus(e.badCode ? 'badcode' : 'offline'); }
+      } catch (e) { this.setStatus(e.locked ? 'locked' : e.badCode ? 'badcode' : 'offline'); }
     },
     start() {
       if (!on || this.started) return;
@@ -2343,7 +2441,9 @@ window.Component = Component;
     const photos = {}; by('photo').map((r) => r.data).sort((a, b) => parseFloat(a.id) - parseFloat(b.id)).forEach((p) => { const { day, ...ph } = p; (photos[day] = photos[day] || []).push(ph); });
     const docs = {}; by('doc').map((r) => r.data).sort((a, b) => (a.added || 0) - (b.added || 0)).forEach((d) => { const { booking, ...doc } = d; (docs[booking] = docs[booking] || []).push(doc); });
     const stops = {}; by('stop').forEach((r) => { stops[r.id.slice(5)] = r.data; });
-    return { added, paid, shop, packed, refs, notes, photos, docs, stops };
+    const cards = {}; by('card').forEach((r) => { cards[r.id.slice(5)] = r.data; });
+    const cash = {}; by('cash').forEach((r) => { cash[r.id.slice(5)] = r.data.krw; });
+    return { added, paid, shop, packed, refs, notes, photos, docs, stops, cards, cash };
   }
 
   // compare two id-keyed maps and queue changed rows
@@ -2386,6 +2486,7 @@ window.Component = Component;
       st.syncStatus = S.status; st.receipt = null; st.receiptBusy = false; st.receiptErr = '';
       if (st.me) { st.form = Object.assign({}, st.form, { payer: st.me }); st.shopWho = st.me; }
       st.stops = LS('trip-stops') || {}; st.editStop = null;
+      st.cards = LS('trip-cards') || {}; st.cash = LS('trip-cash') || {}; st.payMethod = LS('trip-payMethod') || 'card'; st.payCard = LS('trip-payCard') || ''; st.cardForm = null; st.cashInput = '';
       st.spendView = 'day'; st.shareMsg = ''; st.taxiOpen = false; st.taxiCopied = false; st.askQ = '';
       if (S.on) Object.assign(st, derive(st.me || 'Diana'));
       this.cache = {};
@@ -2418,6 +2519,13 @@ window.Component = Component;
       Object.values(this.state.docs || {}).forEach((arr) => (arr || []).forEach((d) => { if (/^https:/.test(d.data || '')) urls.add(d.data); }));
       Object.values(this.state.photos || {}).forEach((arr) => (arr || []).forEach((p) => { if (/^https:/.test(p.src || '')) urls.add(p.src); }));
       (this.state.added || []).forEach((e) => { if (e.receipt && /^https:/.test(e.receipt.url)) urls.add(e.receipt.url); });
+      // private files: fetch once so they open offline
+      const refs = new Set();
+      this.data().forEach((d) => d.items.forEach((it) => (it.links || []).forEach((l) => { if (/^file:/.test(l.photo || '')) refs.add(l.photo); })));
+      Object.values(this.state.docs || {}).forEach((arr) => (arr || []).forEach((d) => { if (/^file:/.test(d.data || '')) refs.add(d.data); }));
+      Object.values(this.state.photos || {}).forEach((arr) => (arr || []).forEach((p) => { if (/^file:/.test(p.src || '')) refs.add(p.src); }));
+      (this.state.added || []).forEach((e) => { if (e.receipt && /^file:/.test(e.receipt.url)) refs.add(e.receipt.url); });
+      refs.forEach((r) => { S.getFile(r.slice(5)).catch(() => {}); });
       navigator.serviceWorker.controller.postMessage({ type: 'precache', urls: Array.from(urls) });
     }
     loadWx(force) { return window.TripFeatures.fetchWeather(force).then((wx) => this.setState({ wx, wxErr: false })).catch(() => this.setState({ wxErr: true })); }
@@ -2445,8 +2553,12 @@ window.Component = Component;
 
     onStateChange(prev, next) {
       if (!S.on && prev.stops !== next.stops) LS('trip-stops', next.stops);
+      if (!S.on && prev.cards !== next.cards) LS('trip-cards', next.cards);
+      if (!S.on && prev.cash !== next.cash) LS('trip-cash', next.cash);
       if (!S.on || this._remote || !next.me || !S.code) return;
       if (prev.stops !== next.stops) diffMaps(prev.stops || {}, next.stops || {}, 'stop', (k) => 'stop:' + k, (k, v) => v, next.me);
+      if (prev.cards !== next.cards) diffMaps(prev.cards || {}, next.cards || {}, 'card', (k) => 'card:' + k, (k, v) => v, next.me);
+      if (prev.cash !== next.cash) diffMaps(prev.cash || {}, next.cash || {}, 'cash', (k) => 'cash:' + k, (k, v) => ({ krw: v }), next.me);
       const by = next.me;
       // tag new items with who added them
       const pb = byId(prev.added); (next.added || []).forEach((e) => { if (!pb[e.id] && !e.addedBy) e.addedBy = by; });
@@ -2479,14 +2591,26 @@ window.Component = Component;
       if (it.k === 'other') return Object.assign(m, { icon: this.icon('star', '#0F766E'), bg: '#CCFBF1', iconAlt: 'Other' });
       return m;
     }
-    blobUrl(doc) { return /^https?:/.test(doc.data || '') ? doc.data : super.blobUrl(doc); }
+    fileSrc(ref) {
+      if (!ref || typeof ref !== 'string' || ref.indexOf('file:') !== 0) return ref || '';
+      const id = ref.slice(5);
+      this.fileUrls = this.fileUrls || {}; this.fileLoading = this.fileLoading || {};
+      if (this.fileUrls[id]) return this.fileUrls[id];
+      if (!this.fileLoading[id]) {
+        this.fileLoading[id] = true;
+        S.getFile(id).then((blob) => { this.fileUrls[id] = URL.createObjectURL(blob); this.forceUpdate(); })
+          .catch(() => { this.fileLoading[id] = false; });
+      }
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#E2E8F0"/></svg>');
+    }
+    blobUrl(doc) { if (/^file:/.test(doc.data || '')) return this.fileSrc(doc.data); return /^https?:/.test(doc.data || '') ? doc.data : super.blobUrl(doc); }
 
     readPhotos(dayKey, files) {
       if (!S.on) return super.readPhotos(dayKey, files);
       Array.from(files || []).slice(0, 6).forEach(async (f) => {
         try {
           const blob = await resizeImage(f, 1280, 0.82);
-          const src = await S.upload('photos', blob, 'jpg');
+          const src = await S.putFile(blob, f.name, 'photos', 'jpg');
           const id = Date.now() + Math.random();
           this.setState((st) => ({ photos: { ...st.photos, [dayKey]: [...(st.photos[dayKey] || []), { id, src, by: st.me, addedBy: st.me }] } }));
         } catch (e) { alert('Photo upload failed — check your connection and try again.'); }
@@ -2504,7 +2628,7 @@ window.Component = Component;
         try {
           setErr('Uploading ' + f.name + '…');
           const ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || (f.type === 'application/pdf' ? 'pdf' : 'jpg');
-          const link = await S.upload('docs', f, ext.toLowerCase());
+          const link = await S.putFile(f, f.name, 'docs', ext.toLowerCase());
           const doc = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, size: f.size, type: f.type || 'application/pdf', added: Date.now(), data: link, addedBy: this.state.me };
           this.setState((st) => ({ docs: { ...st.docs, [bid]: [...(st.docs[bid] || []), doc] }, docErr: { ...st.docErr, [bid]: '' } }));
         } catch (e) { setErr('Upload failed — check your connection and try again.'); }
@@ -2520,7 +2644,7 @@ window.Component = Component;
         let blob = file, ext = isImg ? 'jpg' : 'pdf';
         if (isImg) blob = await resizeImage(file, 1600, 0.8);
         else if (!S.on && file.size > 1.5 * 1024 * 1024) throw new Error('PDF too big to keep on this phone (max 1.5 MB).');
-        const link = S.on ? await S.upload('receipts', blob, ext) : await toDataUrl(blob);
+        const link = S.on ? await S.putFile(blob, file.name, 'receipts', ext) : await toDataUrl(blob);
         this.setState({ receipt: { url: link, name: file.name, kind: isImg ? 'Photo' : 'PDF' }, receiptBusy: false });
       } catch (e) { this.setState({ receiptBusy: false, receiptErr: e.message || 'Upload failed.' }); }
     }
@@ -2549,19 +2673,28 @@ window.Component = Component;
       const v = super.renderVals();
       const st = this.state;
       const needJoin = !st.me || (S.on && (!S.code || st.syncStatus === 'badcode'));
-      const statusText = { local: 'On this phone only', connecting: 'Connecting…', synced: 'Synced with the group', saving: 'Saving…', offline: 'Offline — will sync later', badcode: 'Wrong trip passcode' }[st.syncStatus] || '';
+      if (st.syncStatus === 'badcode' && !st.joinErr) st.joinErr = 'The trip passcode was changed. Enter the new one from the group chat.';
+      const statusText = { local: 'On this phone only', connecting: 'Connecting…', synced: 'Synced with the group', saving: 'Saving…', offline: 'Offline — will sync later', badcode: 'Passcode changed — enter the new one', locked: 'Too many wrong passcodes — wait 15 min' }[st.syncStatus] || '';
       // receipt on new expenses
       const origAdd = v.form.add;
       v.form.add = () => {
         const before = this.state.added;
+        const fNow = this.state.form, method = this.state.payMethod || 'card';
+        const payerCards = Object.keys(this.state.cards || {}).filter((k) => this.state.cards[k].owner === fNow.payer);
+        const cardId = method === 'card' && payerCards.includes(this.state.payCard) ? this.state.payCard : '';
         origAdd();
         const after = this.state.added;
-        if (after !== before && after.length > before.length && this.state.receipt) {
-          const first = Object.assign({}, after[0], { receipt: this.state.receipt });
+        if (after !== before && after.length > before.length) {
+          const c = cardId ? this.state.cards[cardId] : null;
+          const extra = { method, card: c ? c.name + (c.last4 ? ' ••' + c.last4 : '') : '', cardId, bothRate: fNow.cur === 'BOTH' };
+          if (this.state.receipt) extra.receipt = this.state.receipt;
+          const first = Object.assign({}, after[0], extra);
           this.setState({ added: [first, ...after.slice(1)], receipt: null });
         }
       };
-      v.logged = v.logged.map((lg, i) => { const e = this.state.added[i] || {}; return Object.assign(lg, { receiptUrl: e.receipt ? e.receipt.url : '', receiptLabel: e.receipt ? (e.receipt.kind === 'PDF' ? 'Receipt (PDF)' : 'Receipt') : '', by: '' }); });
+      const PAY_LABEL = { cash: '💵 Cash', card: '💳 Card', ewallet: '📱 E-wallet', tmoney: '🚇 T-money' };
+      const payText = (e) => e.method ? (e.method === 'card' && e.card ? '💳 ' + e.card : PAY_LABEL[e.method]) : '';
+      v.logged = v.logged.map((lg, i) => { const e = this.state.added[i] || {}; if (payText(e)) lg.meta += ' · ' + payText(e); return Object.assign(lg, { receiptUrl: e.receipt ? e.receipt.url : '', receiptLabel: e.receipt ? (e.receipt.kind === 'PDF' ? 'Receipt (PDF)' : 'Receipt') : '', by: '' }); });
       const F = window.TripFeatures, tagOn = S.on;
       const byCls = (n) => (n ? 'by-tag p-' + n : '');
       // who-added tags
@@ -2670,7 +2803,7 @@ window.Component = Component;
             onPhoto: async (x) => {
               const f = x.target.files && x.target.files[0]; x.target.value = ''; if (!f) return;
               upd({ busy: true });
-              try { const blob = await resizeImage(f, 900, 0.8); const url = S.on ? await S.upload('links', blob, 'jpg') : await toDataUrl(blob); upd({ photo: url, busy: false }); }
+              try { const blob = await resizeImage(f, 900, 0.8); const url = S.on ? await S.putFile(blob, f.name, 'links', 'jpg') : await toDataUrl(blob); upd({ photo: url, busy: false }); }
               catch (err) { upd({ busy: false }); this.setState((s2) => s2.editStop ? { editStop: Object.assign({}, s2.editStop, { err: 'Photo upload failed — check your connection.' }) } : {}); }
             } };
         }),
@@ -2732,14 +2865,21 @@ window.Component = Component;
         rows = daysAll.map((d, i) => { const es = exps.filter((e) => e.day === i); return { label: d.dow + ' ' + d.date + ' Dec', sub: d.place, val: es.reduce((n, e) => n + e.rm, 0), extra: es.length ? es.length + ' item' + (es.length > 1 ? 's' : '') : '', color: '#3B82F6' }; }).filter((r) => r.val > 0);
       } else if (st.spendView === 'person') {
         rows = PEOPLE4.map((p) => { const used = exps.reduce((n, e) => n + shareOf(e, p), 0), paid = exps.filter((e) => e.payer === p).reduce((n, e) => n + e.rm, 0); return { label: p, sub: 'their share', val: used, extra: 'paid RM ' + fmtRM(paid), color: COLORS[p] }; });
+      } else if (st.spendView === 'pay') {
+        const groups = {};
+        const liveK = st.fx && st.fx.latest ? st.fx.latest : null;
+        exps.forEach((e) => { const key = payText(e) || 'Not set'; const g = groups[key] = groups[key] || { rm: 0, n: 0, bk: 0, brm: 0, isCard: e.method === 'card' }; g.rm += e.rm; g.n++; if (e.bothRate) { g.bk += e.krw; g.brm += e.rm; } });
+        rows = Object.keys(groups).map((k) => { const g = groups[k]; let extra = g.n + ' item' + (g.n === 1 ? '' : 's');
+          if (g.bk > 0) { const r10 = g.brm / g.bk * 10000; extra = 'RM ' + r10.toFixed(2) + ' / ₩10k' + (liveK ? ' (' + ((g.brm / g.bk / liveK - 1) * 100 >= 0 ? '+' : '') + ((g.brm / g.bk / liveK - 1) * 100).toFixed(1) + '% vs live)' : ''); }
+          return { label: k, sub: totalRM ? Math.round(g.rm / totalRM * 100) + '% of total' : '', val: g.rm, extra, color: k.indexOf('Cash') >= 0 ? '#16A34A' : g.isCard ? '#2563EB' : '#0F766E' }; }).sort((a, b) => b.val - a.val);
       } else {
         rows = ['Food', 'Shopping', 'Other'].map((c) => { const es = exps.filter((e) => e.cat === c); return { label: c, sub: totalRM ? Math.round(es.reduce((n, e) => n + e.rm, 0) / totalRM * 100) + '% of total' : '', val: es.reduce((n, e) => n + e.rm, 0), extra: es.length + ' item' + (es.length === 1 ? '' : 's'), color: COLORS[c] }; });
       }
       const maxV = Math.max(1, ...rows.map((r) => r.val));
       const spend = {
         has: exps.length > 0, none: exps.length === 0, count: exps.length, countText: exps.length + (exps.length === 1 ? ' expense' : ' expenses') + ' logged', total: fmtRM(totalRM), totalK: Math.round(totalKRW).toLocaleString('en-US'),
-        views: [['day', 'By day'], ['person', 'By person'], ['type', 'By type']].map(([k, l]) => ({ label: l, on: st.spendView === k, cls: 'seg-btn' + (st.spendView === k ? ' on' : ''), pick: () => this.setState({ spendView: k }) })),
-        hint: { day: 'Total logged each day (all of us together).', person: 'What each person used (their share of splits), and what they paid.', type: 'Food, shopping and other spending.' }[st.spendView],
+        views: [['day', 'By day'], ['person', 'By person'], ['type', 'By type'], ['pay', 'By payment']].map(([k, l]) => ({ label: l, on: st.spendView === k, cls: 'seg-btn' + (st.spendView === k ? ' on' : ''), pick: () => this.setState({ spendView: k }) })),
+        hint: { day: 'Total logged each day (all of us together).', person: 'What each person used (their share of splits), and what they paid.', type: 'Food, shopping and other spending.', pay: 'Cash, cards and e-wallets. Card rates appear for expenses entered as ₩ + RM.' }[st.spendView],
         rows: rows.map((r) => Object.assign({}, r, { pct: Math.round(r.val / maxV * 100), val: fmtRM(r.val) }))
       };
 
@@ -2766,6 +2906,69 @@ window.Component = Component;
         url: 'https://claude.ai/new?q=' + encodeURIComponent(tripBrief() + '\n\nMy question: ' + (q || 'What should we not miss today?') + '\n\nPlease answer briefly and practically (we use the subway and Naver Map).')
       };
 
+      // ---- payment method & cards ----
+      const payer = (st.form && st.form.payer) || st.me;
+      const myCards = Object.keys(st.cards || {}).filter((k) => st.cards[k].owner === payer).map((k) => Object.assign({ id: k }, st.cards[k]));
+      const cf = st.cardForm;
+      const setCF = (patch) => this.setState((s2) => ({ cardForm: Object.assign({}, s2.cardForm, patch) }));
+      const pay = {
+        methods: [['cash', '💵 Cash'], ['card', '💳 Card'], ['ewallet', '📱 E-wallet'], ['tmoney', '🚇 T-money']].map(([k, l]) => ({ label: l, on: st.payMethod === k, cls: 'seg-btn' + (st.payMethod === k ? ' on' : ''), pick: () => { LS('trip-payMethod', k); this.setState({ payMethod: k }); } })),
+        isCard: st.payMethod === 'card', payer,
+        cards: myCards.map((c) => { const on = st.payCard === c.id || (!myCards.some((x) => x.id === st.payCard) && c.id === myCards[0].id); return { label: c.name + (c.last4 ? ' ••' + c.last4 : ''), on, cls: 'pill' + (on ? ' on' : ''), pick: () => { LS('trip-payCard', c.id); this.setState({ payCard: c.id }); },
+          removeLabel: 'Remove card ' + c.name, remove: () => this.setState((s2) => { const cards = Object.assign({}, s2.cards); delete cards[c.id]; return { cards }; }) }; }),
+        noCards: myCards.length === 0,
+        formOpen: !!cf, formClosed: !cf, open: () => this.setState({ cardForm: { name: '', last4: '', err: '' } }), close: () => this.setState({ cardForm: null }),
+        name: cf ? cf.name : '', last4: cf ? cf.last4 : '', err: cf ? cf.err : '',
+        onName: (x) => setCF({ name: x.target.value, err: '' }), onLast4: (x) => setCF({ last4: x.target.value.replace(/\D/g, '').slice(0, 4), err: '' }),
+        save: () => {
+          const name = (cf.name || '').trim();
+          if (!name) return setCF({ err: 'Give the card a nickname, e.g. Wise or Maybank Visa.' });
+          if (/\d{5,}/.test(name.replace(/\s/g, ''))) return setCF({ err: 'Please don’t type card numbers — a nickname is enough.' });
+          const id = payer + '-' + Date.now().toString(36);
+          LS('trip-payCard', id);
+          this.setState((s2) => ({ cards: Object.assign({}, s2.cards, { [id]: { owner: payer, name, last4: cf.last4 || '' } }), payCard: id, cardForm: null }));
+        }
+      };
+      // cash left (per person, in won)
+      const cashSpent = (p) => exps.filter((e) => e.payer === p && e.method === 'cash').reduce((n, e) => n + e.krw, 0);
+      const myCash = (st.cash || {})[st.me] || 0, mySpent = cashSpent(st.me);
+      const cashLeft = {
+        has: myCash > 0, none: !myCash, changed: Math.round(myCash).toLocaleString('en-US'), spent: Math.round(mySpent).toLocaleString('en-US'),
+        left: Math.round(Math.abs(myCash - mySpent)).toLocaleString('en-US'), leftLabel: myCash - mySpent >= 0 ? 'cash left' : 'more than you changed — add your top-up',
+        pct: myCash ? Math.max(0, Math.min(100, Math.round((myCash - mySpent) / myCash * 100))) : 0, low: myCash > 0 && (myCash - mySpent) < myCash * 0.2,
+        input: st.cashInput, onInput: (x) => this.setState({ cashInput: x.target.value }),
+        add: () => { const n = parseFloat(st.cashInput); if (!(n > 0)) return; this.setState((s2) => ({ cash: Object.assign({}, s2.cash, { [s2.me]: ((s2.cash || {})[s2.me] || 0) + n }), cashInput: '' })); },
+        reset: () => this.setState((s2) => { const cash = Object.assign({}, s2.cash); delete cash[s2.me]; return { cash }; }),
+        others: PEOPLE4.filter((p) => p !== st.me && (st.cash || {})[p]).map((p) => ({ name: p, av: 'av-' + p + '.png', left: '₩' + Math.round((st.cash[p] || 0) - cashSpent(p)).toLocaleString('en-US') }))
+      };
+      cashLeft.hasOthers = cashLeft.others.length > 0;
+
+      // ---- private files: show via in-app links only ----
+      (v.day && v.day.photos || []).forEach((ph) => { ph.src = this.fileSrc(ph.src); });
+      (v.day && v.day.items || []).forEach((it) => (it.linkChips || []).forEach((lk) => { lk.photo = this.fileSrc(lk.photo); }));
+      if (ed && ed.links) ed.links.forEach((el) => { el.photo = this.fileSrc(el.photo); });
+      (v.logged || []).forEach((lg) => { lg.receiptUrl = this.fileSrc(lg.receiptUrl); });
+
+      // ---- passcode settings ----
+      const pc = st.pc || {};
+      const setPc = (patch) => this.setState((s2) => ({ pc: Object.assign({}, s2.pc, patch) }));
+      const curLen = (S.code || '').length;
+      const passcode = {
+        show: S.on, weak: S.on && curLen > 0 && curLen < 10, open: !!pc.open, closed: !pc.open,
+        strength: curLen >= 14 ? 'Strong' : curLen >= 10 ? 'OK' : 'Weak — use 10+ characters',
+        strengthCls: curLen >= 10 ? 'tag go' : 'tag', toggle: () => setPc({ open: !pc.open, msg: '', err: '' }),
+        a: pc.a || '', b: pc.b || '', onA: (x) => setPc({ a: x.target.value, err: '' }), onB: (x) => setPc({ b: x.target.value, err: '' }),
+        err: pc.err || '', msg: pc.msg || '', btn: pc.busy ? 'Saving…' : 'Change passcode for everyone',
+        save: async () => {
+          const a = (pc.a || '').trim();
+          if (a.length < 10) return setPc({ err: 'Use at least 10 characters, e.g. kimchi-hanbok-2026.' });
+          if (a !== (pc.b || '').trim()) return setPc({ err: 'The two passcodes don’t match.' });
+          setPc({ busy: true, err: '' });
+          try { await S.setPasscode(a); setPc({ busy: false, open: false, a: '', b: '', msg: '✓ Changed. Share the new passcode in the group chat — others will be asked for it next time they open the app.' }); }
+          catch (e) { setPc({ busy: false, err: e.locked ? 'Too many wrong passcodes from this network — try again in 15 minutes.' : (/404/.test(String(e.status)) ? 'Run the security upgrade in Supabase first.' : 'Couldn’t change it — check your connection.') }); }
+        }
+      };
+
       // ---- avatars ----
       const AVS = { CL: 'av-CL.png', Boon: 'av-Boon.png', Diana: 'av-Diana.png', Tania: 'av-Tania.png' };
       const avOf = (n) => AVS[n] || '';
@@ -2778,7 +2981,7 @@ window.Component = Component;
       if (st.spendView === 'person') tagAv(spend.rows, 'label'); else (spend.rows || []).forEach((r) => { r.av = ''; });
 
       return Object.assign(v, {
-        meAv: avOf(st.me),
+        meAv: avOf(st.me), passcode, pay, cashLeft,
         share, spend, taxi, ask,
         ed, addStop: () => this.openStop(null, curDay),
         hiddenCount: hiddenHere.length, restoreLabel: 'Restore ' + hiddenHere.length + ' removed stop' + (hiddenHere.length === 1 ? '' : 's'),
@@ -2799,7 +3002,7 @@ window.Component = Component;
               if (!code) return this.setState({ joinErr: 'Enter the trip passcode.' });
               this.setState({ joining: true });
               try { if (!(await S.check(code))) return this.setState({ joining: false, joinErr: 'That passcode isn’t right.' }); }
-              catch (e) { return this.setState({ joining: false, joinErr: 'Can’t reach the trip server. Check your internet and try again.' }); }
+              catch (e) { return this.setState({ joining: false, joinErr: e.locked ? 'Too many wrong passcodes from this network. Wait 15 minutes and try again.' : 'Can’t reach the trip server. Check your internet and try again.' }); }
               S.setCode(code);
               S.status = 'connecting';
             }
@@ -2818,18 +3021,18 @@ window.Component = Component;
         memNote: S.on ? 'Shared with the group.' : 'They stay on this device.',
         docsNote: S.on ? 'Everyone in the group can open them.' : 'Files are kept on this device.',
         receipt: {
-          has: !!st.receipt, name: st.receipt ? st.receipt.name : '', url: st.receipt ? st.receipt.url : '',
+          has: !!st.receipt, name: st.receipt ? st.receipt.name : '', url: st.receipt ? this.fileSrc(st.receipt.url) : '',
           busy: st.receiptBusy, err: st.receiptErr, btn: st.receiptBusy ? 'Uploading…' : (st.receipt ? 'Replace receipt' : 'Attach receipt (photo or PDF)'),
           onFile: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.pickReceipt(f); },
           clear: () => this.setState({ receipt: null })
         },
         exportCsv: () => {
           const esc = (x) => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
-          const head = ['Date added', 'Trip day', 'Description', 'Type', 'Paid by', 'Amount (KRW)', 'Amount (RM)', 'Split', ...PEOPLE.map((p) => p + ' share (RM)'), 'Receipt'];
+          const head = ['Date added', 'Trip day', 'Description', 'Type', 'Paid by', 'Paid with', 'Card', 'Amount (KRW)', 'Amount (RM)', 'Split', ...PEOPLE.map((p) => p + ' share (RM)'), 'Receipt'];
           const lines = [head.map(esc).join(',')];
           this.state.added.slice().reverse().forEach((e) => {
             const share = (p) => e.shares ? (e.shares[p] || 0) : (e.split.includes(p) ? e.rm / e.split.length : 0);
-            lines.push([new Date(parseFloat(e.id)).toISOString().slice(0, 10), 'Day ' + (e.day + 1), e.desc, e.cat, e.payer, Math.round(e.krw), e.rm.toFixed(2), e.mode || 'equal', ...PEOPLE.map((p) => share(p).toFixed(2)), e.receipt && /^https?:/.test(e.receipt.url) ? e.receipt.url : (e.receipt ? 'on phone' : '')].map(esc).join(','));
+            lines.push([new Date(parseFloat(e.id)).toISOString().slice(0, 10), 'Day ' + (e.day + 1), e.desc, e.cat, e.payer, e.method || '', e.card || '', Math.round(e.krw), e.rm.toFixed(2), e.mode || 'equal', ...PEOPLE.map((p) => share(p).toFixed(2)), e.receipt && /^https?:/.test(e.receipt.url) ? e.receipt.url : (e.receipt ? 'on phone' : '')].map(esc).join(','));
           });
           const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' });
           const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'seoul-trip-expenses.csv'; document.body.appendChild(a); a.click(); a.remove();
