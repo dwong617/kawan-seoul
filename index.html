@@ -833,6 +833,26 @@
               </div>
               <span class="tag">{{ bk.amt }}</span>
             </div>
+            <sc-if value="{{ bk.notEditing }}">
+              <div style="display: flex; gap: 8px; margin-top: 6px;">
+                <button type="button" class="btn ghost" onClick="{{ bk.edit }}" aria-label="{{ bk.editLabel }}" style="padding: 5px 10px; font-size: 12px;">✎ Edit details &amp; price</button>
+                <sc-if value="{{ bk.isCustom }}"><button type="button" class="btn ghost" onClick="{{ bk.removeBooking }}" style="padding: 5px 10px; font-size: 12px; color: #BE185D;">Remove</button></sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ bk.editing }}">
+              <div class="bill-item" style="margin-top: 8px;">
+                <sc-if value="{{ bkf.isCustom }}"><label class="lbl" for="bkf-name">Name</label><input id="bkf-name" class="inp" type="text" value="{{ bkf.name }}" onChange="{{ bkf.onName }}" style="margin-bottom: 8px;"></sc-if>
+                <div style="display: flex; gap: 6px;">
+                  <div style="flex: 1; min-width: 0;"><label class="lbl" for="bkf-prov">Company / provider</label><input id="bkf-prov" class="inp" type="text" placeholder="e.g. Allianz, AirAsia" value="{{ bkf.provider }}" onChange="{{ bkf.onProvider }}"></div>
+                  <div style="width: 110px;"><label class="lbl" for="bkf-amt">Price (RM)</label><input id="bkf-amt" class="inp num" type="number" inputmode="decimal" placeholder="0.00" value="{{ bkf.amt }}" onChange="{{ bkf.onAmt }}"></div>
+                </div>
+                <div style="display: flex; gap: 6px; margin-top: 8px;">
+                  <div style="width: 130px;"><label class="lbl" for="bkf-date">Date(s)</label><input id="bkf-date" class="inp" type="text" placeholder="e.g. 5–14 Dec" value="{{ bkf.date }}" onChange="{{ bkf.onDate }}"></div>
+                  <div style="flex: 1; min-width: 0;"><label class="lbl" for="bkf-note">Note</label><input id="bkf-note" class="inp" type="text" placeholder="e.g. covers skiing, 24h hotline" value="{{ bkf.note }}" onChange="{{ bkf.onNote }}"></div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 10px;"><button type="button" class="btn" onClick="{{ bkf.save }}" style="flex: 1; padding: 9px;">Save details</button><button type="button" class="btn ghost" onClick="{{ bkf.cancel }}">Cancel</button></div>
+              </div>
+            </sc-if>
             <label class="lbl" for="{{ bk.inputId }}" style="margin-top: 10px;">Confirmation no.</label>
             <input id="{{ bk.inputId }}" class="inp num" type="text" placeholder="Add booking ref" value="{{ bk.ref }}" onChange="{{ bk.onRef }}" style="font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.06em; font-weight: 700;">
             <sc-for list="{{ bk.docs }}" as="dc" hint-placeholder-count="0">
@@ -852,6 +872,27 @@
           </div>
         </sc-for>
       </div>
+      <sc-if value="{{ bkNewClosed }}"><button type="button" class="add-stop" onClick="{{ openBkNew }}" style="margin-top: 10px;">{{ bkAddLabel }}</button></sc-if>
+      <sc-if value="{{ bkNew.open }}">
+        <div class="card" style="margin-top: 10px;">
+          <p class="eyebrow">New booking</p>
+          <label class="lbl" for="bkn-name" style="margin-top: 8px;">Name</label>
+          <input id="bkn-name" class="inp" type="text" placeholder="e.g. eSIM, Spa voucher, Own flight" value="{{ bkNew.name }}" onChange="{{ bkNew.onName }}">
+          <p class="lbl" style="margin-top: 10px;">Type</p>
+          <div class="seg" style="grid-template-columns: repeat(3, minmax(0, 1fr));" role="group" aria-label="Booking type"><sc-for list="{{ bkNew.types }}" as="bt"><button type="button" class="{{ bt.cls }}" onClick="{{ bt.pick }}" aria-pressed="{{ bt.on }}" style="font-size: 12px;">{{ bt.label }}</button></sc-for></div>
+          <p class="lbl" style="margin-top: 10px;">For</p>
+          <div class="seg" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="Booking for"><sc-for list="{{ bkNew.whos }}" as="bw"><button type="button" class="{{ bw.cls }}" onClick="{{ bw.pick }}" aria-pressed="{{ bw.on }}">{{ bw.label }}</button></sc-for></div>
+          <div style="display: flex; gap: 6px; margin-top: 10px;">
+            <div style="flex: 1; min-width: 0;"><label class="lbl" for="bkn-prov">Company / provider</label><input id="bkn-prov" class="inp" type="text" placeholder="e.g. Klook" value="{{ bkNew.provider }}" onChange="{{ bkNew.onProvider }}"></div>
+            <div style="width: 110px;"><label class="lbl" for="bkn-amt">Price (RM)</label><input id="bkn-amt" class="inp num" type="number" inputmode="decimal" placeholder="0.00" value="{{ bkNew.amt }}" onChange="{{ bkNew.onAmt }}"></div>
+          </div>
+          <label class="lbl" for="bkn-date" style="margin-top: 8px;">Date(s)</label>
+          <input id="bkn-date" class="inp" type="text" placeholder="e.g. 9 Dec" value="{{ bkNew.date }}" onChange="{{ bkNew.onDate }}">
+          <sc-if value="{{ bkNew.err }}"><p class="err" role="alert">{{ bkNew.err }}</p></sc-if>
+          <div style="display: flex; gap: 8px; margin-top: 12px;"><button type="button" class="btn" onClick="{{ bkNew.save }}" style="flex: 1;">Add booking</button><button type="button" class="btn ghost" onClick="{{ bkNew.cancel }}">Cancel</button></div>
+          <p class="muted" style="margin: 8px 0 0; font-size: 11.5px;">After adding, type the confirmation number and attach the PDF on its card.</p>
+        </div>
+      </sc-if>
     </div>
   </sc-if>
 
@@ -2465,7 +2506,9 @@ window.Component = Component;
     const packAll = {}; PEOPLE.forEach((p) => { packAll[p] = Object.assign({}, PACK_DEFAULT); });
     by('pack').forEach((r) => { const m = r.id.match(/^pack:([^:]+):(.+)$/); if (m && packAll[m[1]]) packAll[m[1]][m[2]] = !!r.data.done; });
     const packItems = {}; by('packitem').forEach((r) => { packItems[r.id.slice(9)] = r.data; });
-    return { added, paid, shop, packed, refs, notes, photos, docs, stops, cards, cash, packAll, packItems };
+    const bkinfo = {}; by('bkinfo').forEach((r) => { bkinfo[r.id.slice(7)] = r.data; });
+    const bkx = {}; by('bkx').forEach((r) => { bkx[r.id.slice(4)] = r.data; });
+    return { added, paid, shop, packed, refs, notes, photos, docs, stops, cards, cash, packAll, packItems, bkinfo, bkx };
   }
 
   // compare two id-keyed maps and queue changed rows
@@ -2509,6 +2552,7 @@ window.Component = Component;
       if (st.me) { st.form = Object.assign({}, st.form, { payer: st.me }); st.shopWho = st.me; }
       st.stops = LS('trip-stops') || {}; st.editStop = null;
       st.packAll = LS('trip-packAll') || (() => { const o = {}; PEOPLE.forEach((p) => { o[p] = Object.assign({}, PACK_DEFAULT, p === st.me ? (st.packed || {}) : {}); }); return o; })();
+      st.bkinfo = LS('trip-bkinfo') || {}; st.bkx = LS('trip-bkx') || {}; st.bkEdit = null; st.bkNew = null;
       st.packItems = LS('trip-packItems') || {}; st.packWho = null; st.packNew = ''; st.packNote = '';
       st.cards = LS('trip-cards') || {}; st.cash = LS('trip-cash') || {}; st.payMethod = LS('trip-payMethod') || 'card'; st.payCard = LS('trip-payCard') || ''; st.cardForm = null; st.cashInput = '';
       st.spendView = 'day'; st.shareMsg = ''; st.taxiOpen = false; st.taxiCopied = false; st.askQ = '';
@@ -2580,10 +2624,14 @@ window.Component = Component;
       if (!S.on && prev.cards !== next.cards) LS('trip-cards', next.cards);
       if (!S.on && prev.packAll !== next.packAll) LS('trip-packAll', next.packAll);
       if (!S.on && prev.packItems !== next.packItems) LS('trip-packItems', next.packItems);
+      if (!S.on && prev.bkinfo !== next.bkinfo) LS('trip-bkinfo', next.bkinfo);
+      if (!S.on && prev.bkx !== next.bkx) LS('trip-bkx', next.bkx);
       if (!S.on && prev.cash !== next.cash) LS('trip-cash', next.cash);
       if (!S.on || this._remote || !next.me || !S.code) return;
       if (prev.stops !== next.stops) diffMaps(prev.stops || {}, next.stops || {}, 'stop', (k) => 'stop:' + k, (k, v) => v, next.me);
       if (prev.packAll !== next.packAll) PEOPLE.forEach((p) => { const a = (prev.packAll || {})[p] || {}, b = (next.packAll || {})[p] || {}; if (a !== b) diffMaps(a, b, 'pack', (k) => 'pack:' + p + ':' + k, (k, v) => ({ done: !!v }), next.me); });
+      if (prev.bkinfo !== next.bkinfo) diffMaps(prev.bkinfo || {}, next.bkinfo || {}, 'bkinfo', (k) => 'bkinfo:' + k, (k, v) => v, next.me);
+      if (prev.bkx !== next.bkx) diffMaps(prev.bkx || {}, next.bkx || {}, 'bkx', (k) => 'bkx:' + k, (k, v) => v, next.me);
       if (prev.packItems !== next.packItems) diffMaps(prev.packItems || {}, next.packItems || {}, 'packitem', (k) => 'packitem:' + k, (k, v) => v, next.me);
       if (prev.cards !== next.cards) diffMaps(prev.cards || {}, next.cards || {}, 'card', (k) => 'card:' + k, (k, v) => v, next.me);
       if (prev.cash !== next.cash) diffMaps(prev.cash || {}, next.cash || {}, 'cash', (k) => 'cash:' + k, (k, v) => ({ krw: v }), next.me);
@@ -2732,7 +2780,62 @@ window.Component = Component;
         docs: gDocs.map((dc) => { const isPdf = /pdf/.test(dc.type) || /\.pdf$/i.test(dc.name); return { name: dc.name, url: this.blobUrl(dc), kind: isPdf ? 'PDF' : 'IMG', badge: isPdf ? '#DB2777' : '#2563EB',
           meta: kbOf(dc.size) + ' · added ' + new Date(dc.added).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), saveLabel: 'Save ' + dc.name, removeLabel: 'Remove ' + dc.name,
           remove: () => this.setState((s2) => ({ docs: Object.assign({}, s2.docs, { [gKey]: ((s2.docs || {})[gKey] || []).filter((x) => x.id !== dc.id) }) })) }; }) });
-      v.bookings = personal.concat(shared);
+      // custom bookings (personal or shared)
+      const BK_ICONS = { flight: ['plane', '#1D4ED8', '#DBEAFE'], stay: ['bed', '#334155', '#F1F5F9'], transport: ['train', '#0369A1', '#E0F2FE'], tour: ['ticket', '#6D28D9', '#EDE9FE'], insurance: ['shield', '#1D4ED8', '#DBEAFE'], other: ['folder', '#526077', '#F1F5F9'] };
+      const mkDocs = (key) => ((st.docs || {})[key] || []).map((dc) => { const isPdf = /pdf/.test(dc.type) || /\.pdf$/i.test(dc.name); return { name: dc.name, url: this.blobUrl(dc), kind: isPdf ? 'PDF' : 'IMG', badge: isPdf ? '#DB2777' : '#2563EB',
+        meta: kbOf(dc.size) + ' · added ' + new Date(dc.added).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), saveLabel: 'Save ' + dc.name, removeLabel: 'Remove ' + dc.name,
+        remove: () => this.setState((s2) => ({ docs: Object.assign({}, s2.docs, { [key]: ((s2.docs || {})[key] || []).filter((x) => x.id !== dc.id) }) })) }; });
+      const custom = (owner) => Object.keys(st.bkx || {}).filter((k) => st.bkx[k] && st.bkx[k].owner === owner).sort((a, b) => (st.bkx[a].t || 0) - (st.bkx[b].t || 0)).map((k) => {
+        const c = st.bkx[k], key = 'bkx-' + k, ic = BK_ICONS[c.type] || BK_ICONS.other, docs = (st.docs || {})[key] || [];
+        return { id: key, custom: k, icon: this.icon(ic[0], ic[1]), bg: ic[2], name: c.name, meta: '', amt: '—', scope: owner === 'shared' ? 'Shared' : owner, scopeAv: owner === 'shared' ? '' : 'av-' + owner + '.png', scopeCls: owner === 'shared' ? 'tag' : 'tag go',
+          inputId: 'ref-' + key, ref: (st.refs || {})[key] || '', onRef: (e) => { const val = e.target.value; this.setState((s2) => ({ refs: Object.assign({}, s2.refs, { [key]: val }) })); },
+          attachLabel: docs.length ? 'Attach another' : 'Attach PDF or screenshot', err: (st.docErr || {})[key] || '', onFiles: (e) => { this.readDocs(key, e.target.files); e.target.value = ''; }, docs: mkDocs(key),
+          defaults: { provider: c.provider || '', amt: c.amt || '', date: c.date || '', note: c.note || '' } };
+      });
+      const all = personal.concat(custom(walletWho), shared, custom('shared'));
+      // editable details: company, price, date, note
+      const bkE = st.bkEdit;
+      const setBkE = (patch) => this.setState((s2) => ({ bkEdit: Object.assign({}, s2.bkEdit, patch) }));
+      all.forEach((b) => {
+        const info = Object.assign({}, b.defaults || {}, (st.bkinfo || {})[b.id] || {});
+        const has = info.provider || info.amt || info.date || info.note;
+        if (has) {
+          const prefix = b.scope !== 'Shared' && !b.custom ? walletWho + '’s ' + (PER[String(b.id).split('@')[0]] || 'booking') : '';
+          b.meta = [prefix, info.provider, info.date, info.note].filter(Boolean).join(' · ') || b.meta;
+          if (info.amt) b.amt = 'RM ' + (parseFloat(info.amt) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        b.editing = !!(bkE && bkE.key === b.id); b.notEditing = !b.editing;
+        b.editLabel = 'Edit details of ' + b.name;
+        b.edit = () => this.setState({ bkEdit: { key: b.id, provider: info.provider || '', amt: info.amt || '', date: info.date || '', note: info.note || '', name: b.custom ? b.name : '', custom: b.custom || '' } });
+        b.isCustom = !!b.custom;
+        b.removeBooking = () => this.setState((s2) => { const bkx = Object.assign({}, s2.bkx); delete bkx[b.custom]; return { bkx, bkEdit: null }; });
+      });
+      v.bkf = bkE ? {
+        provider: bkE.provider, amt: bkE.amt, date: bkE.date, note: bkE.note, name: bkE.name, isCustom: !!bkE.custom,
+        onProvider: (e) => setBkE({ provider: e.target.value }), onAmt: (e) => setBkE({ amt: e.target.value }), onDate: (e) => setBkE({ date: e.target.value }), onNote: (e) => setBkE({ note: e.target.value }), onName: (e) => setBkE({ name: e.target.value }),
+        save: () => this.setState((s2) => {
+          const e = s2.bkEdit, rec = { provider: (e.provider || '').trim(), amt: (e.amt || '').toString().trim(), date: (e.date || '').trim(), note: (e.note || '').trim(), by: s2.me };
+          const out = { bkEdit: null, bkinfo: Object.assign({}, s2.bkinfo, { [e.key]: rec }) };
+          if (e.custom && (e.name || '').trim()) out.bkx = Object.assign({}, s2.bkx, { [e.custom]: Object.assign({}, s2.bkx[e.custom], { name: e.name.trim() }) });
+          return out; }),
+        cancel: () => this.setState({ bkEdit: null })
+      } : {};
+      // add a new booking
+      const nb = st.bkNew;
+      const setNb = (patch) => this.setState((s2) => ({ bkNew: Object.assign({}, s2.bkNew, patch) }));
+      v.bkNew = nb ? {
+        open: true, name: nb.name || '', provider: nb.provider || '', amt: nb.amt || '', date: nb.date || '', err: nb.err || '',
+        onName: (e) => setNb({ name: e.target.value, err: '' }), onProvider: (e) => setNb({ provider: e.target.value }), onAmt: (e) => setNb({ amt: e.target.value }), onDate: (e) => setNb({ date: e.target.value }),
+        types: [['flight', '✈ Flight'], ['stay', '🛏 Stay'], ['transport', '🚆 Transport'], ['tour', '🎟 Tour'], ['insurance', '🛡 Insurance'], ['other', '📁 Other']].map(([k, l]) => ({ label: l, on: (nb.type || 'other') === k, cls: 'seg-btn' + ((nb.type || 'other') === k ? ' on' : ''), pick: () => setNb({ type: k }) })),
+        whos: [[walletWho, walletWho + ' only'], ['shared', 'Shared with all']].map(([k, l]) => ({ label: l, on: (nb.forWho || walletWho) === k, cls: 'seg-btn' + ((nb.forWho || walletWho) === k ? ' on' : ''), pick: () => setNb({ forWho: k }) })),
+        save: () => { const name = (nb.name || '').trim(); if (!name) return setNb({ err: 'Give it a name, e.g. eSIM, Spa voucher, Hotel night 1.' });
+          const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+          this.setState((s2) => ({ bkNew: null, bkx: Object.assign({}, s2.bkx, { [k]: { owner: nb.forWho || walletWho, name, type: nb.type || 'other', provider: (nb.provider || '').trim(), amt: (nb.amt || '').trim(), date: (nb.date || '').trim(), t: Date.now(), addedBy: s2.me } }) })); },
+        cancel: () => this.setState({ bkNew: null })
+      } : { open: false };
+      v.bkNewClosed = !nb; v.openBkNew = () => this.setState({ bkNew: { forWho: walletWho, type: 'other' } });
+      v.bkAddLabel = '+ Add a booking (' + walletWho + ' or shared)';
+      v.bookings = all;
       v.walletWho = walletWho;
       v.walletPeople = ['CL', 'Boon', 'Diana', 'Tania'].map((p) => {
         const n = Object.keys(PER).reduce((c, id) => c + (((st.docs || {})[id + '@' + p] || []).length) + (((st.refs || {})[id + '@' + p] || '').trim() ? 1 : 0), 0);
