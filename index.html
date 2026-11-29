@@ -864,7 +864,11 @@
       </div>
 
       <sc-if value="{{ isPack }}" hint-placeholder-val="{{ true }}">
+        <div class="seg" role="group" aria-label="Whose packing list" style="margin-bottom: 10px;">
+          <sc-for list="{{ packPeople }}" as="pp2"><button type="button" class="{{ pp2.cls }}" onClick="{{ pp2.pick }}" aria-pressed="{{ pp2.on }}" style="flex-direction: column; gap: 2px; padding: 6px 0;"><span style="display: inline-flex; align-items: center;"><img class="av" src="{{ pp2.av }}" alt="">{{ pp2.label }}</span><small class="num" style="font-size: 10.5px; font-weight: 700; opacity: .8;">{{ pp2.count }}</small></button></sc-for>
+        </div>
         <div class="card" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: 0;">
+          <p class="eyebrow" style="color: #DBEAFE;">{{ packWhoLabel }}</p>
           <div class="row" style="align-items: center;"><div class="display" style="font-size: 22px;">{{ packDone }} of {{ packTotal }} ready</div><span style="font-size: 22px;" aria-hidden="true">🧳</span></div>
           <div class="bar" style="background: rgba(255,255,255,0.25);"><div style="width: {{ packPct }}%; background: #F472B6;"></div></div>
         </div>
@@ -872,13 +876,22 @@
           <h3 class="section-title">{{ g.title }}</h3>
           <div class="card" style="padding: 6px 16px;">
             <sc-for list="{{ g.items }}" as="pk" hint-placeholder-count="4">
-              <label class="{{ pk.cls }}">
-                <input type="checkbox" checked="{{ pk.done }}" onChange="{{ pk.toggle }}">
-                <span class="txt">{{ pk.label }}<sc-if value="{{ pk.note }}" hint-placeholder-val="{{ false }}"><small>{{ pk.note }}</small></sc-if></span>
-              </label>
+              <div class="{{ pk.cls }}" style="cursor: default;">
+                <input type="checkbox" id="{{ pk.id }}" checked="{{ pk.done }}" onChange="{{ pk.toggle }}">
+                <label class="txt" for="{{ pk.id }}" style="cursor: pointer;">{{ pk.label }}<sc-if value="{{ pk.note }}" hint-placeholder-val="{{ false }}"><small>{{ pk.note }}</small></sc-if></label>
+                <sc-if value="{{ pk.custom }}"><button type="button" class="icon-btn" onClick="{{ pk.remove }}" aria-label="{{ pk.removeLabel }}">×</button></sc-if>
+              </div>
             </sc-for>
+            <sc-if value="{{ g.empty }}"><p class="muted" style="margin: 8px 0; font-size: 13px;">Nothing extra yet — add your own below (medicine, chargers, gifts…).</p></sc-if>
           </div>
         </sc-for>
+        <div class="card" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+          <label class="sr" for="pack-new">Item to pack</label>
+          <input id="pack-new" class="inp" type="text" placeholder="Item to pack, e.g. Camera charger" value="{{ packNew }}" onChange="{{ onPackNew }}">
+          <label class="sr" for="pack-note">Note</label>
+          <input id="pack-note" class="inp" type="text" placeholder="Note (optional), e.g. in the blue pouch" value="{{ packNoteIn }}" onChange="{{ onPackNote }}">
+          <button type="button" class="btn" onClick="{{ addPack }}">{{ packAddLabel }}</button>
+        </div>
       </sc-if>
 
       <sc-if value="{{ isShop }}" hint-placeholder-val="{{ false }}">
@@ -2449,7 +2462,10 @@ window.Component = Component;
     const stops = {}; by('stop').forEach((r) => { stops[r.id.slice(5)] = r.data; });
     const cards = {}; by('card').forEach((r) => { cards[r.id.slice(5)] = r.data; });
     const cash = {}; by('cash').forEach((r) => { cash[r.id.slice(5)] = r.data.krw; });
-    return { added, paid, shop, packed, refs, notes, photos, docs, stops, cards, cash };
+    const packAll = {}; PEOPLE.forEach((p) => { packAll[p] = Object.assign({}, PACK_DEFAULT); });
+    by('pack').forEach((r) => { const m = r.id.match(/^pack:([^:]+):(.+)$/); if (m && packAll[m[1]]) packAll[m[1]][m[2]] = !!r.data.done; });
+    const packItems = {}; by('packitem').forEach((r) => { packItems[r.id.slice(9)] = r.data; });
+    return { added, paid, shop, packed, refs, notes, photos, docs, stops, cards, cash, packAll, packItems };
   }
 
   // compare two id-keyed maps and queue changed rows
@@ -2492,6 +2508,8 @@ window.Component = Component;
       st.syncStatus = S.status; st.receipt = null; st.receiptBusy = false; st.receiptErr = '';
       if (st.me) { st.form = Object.assign({}, st.form, { payer: st.me }); st.shopWho = st.me; }
       st.stops = LS('trip-stops') || {}; st.editStop = null;
+      st.packAll = LS('trip-packAll') || (() => { const o = {}; PEOPLE.forEach((p) => { o[p] = Object.assign({}, PACK_DEFAULT, p === st.me ? (st.packed || {}) : {}); }); return o; })();
+      st.packItems = LS('trip-packItems') || {}; st.packWho = null; st.packNew = ''; st.packNote = '';
       st.cards = LS('trip-cards') || {}; st.cash = LS('trip-cash') || {}; st.payMethod = LS('trip-payMethod') || 'card'; st.payCard = LS('trip-payCard') || ''; st.cardForm = null; st.cashInput = '';
       st.spendView = 'day'; st.shareMsg = ''; st.taxiOpen = false; st.taxiCopied = false; st.askQ = '';
       if (S.on) Object.assign(st, derive(st.me || 'Diana'));
@@ -2560,9 +2578,13 @@ window.Component = Component;
     onStateChange(prev, next) {
       if (!S.on && prev.stops !== next.stops) LS('trip-stops', next.stops);
       if (!S.on && prev.cards !== next.cards) LS('trip-cards', next.cards);
+      if (!S.on && prev.packAll !== next.packAll) LS('trip-packAll', next.packAll);
+      if (!S.on && prev.packItems !== next.packItems) LS('trip-packItems', next.packItems);
       if (!S.on && prev.cash !== next.cash) LS('trip-cash', next.cash);
       if (!S.on || this._remote || !next.me || !S.code) return;
       if (prev.stops !== next.stops) diffMaps(prev.stops || {}, next.stops || {}, 'stop', (k) => 'stop:' + k, (k, v) => v, next.me);
+      if (prev.packAll !== next.packAll) PEOPLE.forEach((p) => { const a = (prev.packAll || {})[p] || {}, b = (next.packAll || {})[p] || {}; if (a !== b) diffMaps(a, b, 'pack', (k) => 'pack:' + p + ':' + k, (k, v) => ({ done: !!v }), next.me); });
+      if (prev.packItems !== next.packItems) diffMaps(prev.packItems || {}, next.packItems || {}, 'packitem', (k) => 'packitem:' + k, (k, v) => v, next.me);
       if (prev.cards !== next.cards) diffMaps(prev.cards || {}, next.cards || {}, 'card', (k) => 'card:' + k, (k, v) => v, next.me);
       if (prev.cash !== next.cash) diffMaps(prev.cash || {}, next.cash || {}, 'cash', (k) => 'cash:' + k, (k, v) => ({ krw: v }), next.me);
       const by = next.me;
@@ -2716,6 +2738,30 @@ window.Component = Component;
         const n = Object.keys(PER).reduce((c, id) => c + (((st.docs || {})[id + '@' + p] || []).length) + (((st.refs || {})[id + '@' + p] || '').trim() ? 1 : 0), 0);
         return { label: p, av: 'av-' + p + '.png', count: n ? String(n) : '', on: p === walletWho, cls: 'seg-btn' + (p === walletWho ? ' on' : ''), pick: () => this.setState({ walletWho: p }) };
       });
+
+      // ---- packing list: one per person, with their own extra items ----
+      const packWho = st.packWho || st.me || 'Diana';
+      const packAll = st.packAll || {};
+      const baseGroups = this.packList();
+      const ownItemsOf = (p) => Object.keys(st.packItems || {}).filter((k) => st.packItems[k] && st.packItems[k].owner === p).map((k) => Object.assign({ id: 'x-' + k, key: k }, st.packItems[k])).sort((a, b) => (a.t || 0) - (b.t || 0));
+      const doneOf = (p, id) => !!((packAll[p] || PACK_DEFAULT)[id] !== undefined ? (packAll[p] || {})[id] : PACK_DEFAULT[id]);
+      const togglePack = (p, id) => this.setState((s2) => { const all = Object.assign({}, s2.packAll); const mine = Object.assign({}, PACK_DEFAULT, all[p] || {}); mine[id] = !mine[id]; all[p] = mine; return { packAll: all }; });
+      const mkItem = (p, it, custom) => { const done = doneOf(p, it.id); return { label: it.label, note: it.note || '', done, id: 'pk-' + p + '-' + it.id, cls: 'check' + (done ? ' done' : ''), toggle: () => togglePack(p, it.id), custom: !!custom,
+        removeLabel: 'Remove ' + it.label, remove: () => this.setState((s2) => { const items = Object.assign({}, s2.packItems); delete items[it.key]; return { packItems: items }; }) }; };
+      const groups = baseGroups.map((g) => ({ title: g.title, items: g.items.map((it) => mkItem(packWho, it, false)) }));
+      const own = ownItemsOf(packWho);
+      groups.push({ title: (packWho === st.me ? 'My own items' : packWho + '’s own items'), items: own.map((it) => mkItem(packWho, it, true)), empty: own.length === 0 });
+      const countFor = (p) => { const ids = baseGroups.reduce((a, g) => a.concat(g.items.map((x) => x.id)), []).concat(ownItemsOf(p).map((x) => x.id)); return { done: ids.filter((id) => doneOf(p, id)).length, total: ids.length }; };
+      const cNow = countFor(packWho);
+      v.packGroups = groups; v.packDone = cNow.done; v.packTotal = cNow.total; v.packPct = cNow.total ? Math.round(cNow.done / cNow.total * 100) : 0;
+      v.packWhoLabel = packWho === st.me ? 'Your bag' : packWho + '’s bag';
+      v.packPeople = PEOPLE.map((p) => { const c = countFor(p); return { label: p, av: 'av-' + p + '.png', count: c.done + '/' + c.total, on: p === packWho, cls: 'seg-btn' + (p === packWho ? ' on' : ''), pick: () => this.setState({ packWho: p }) }; });
+      v.packNew = st.packNew || ''; v.packNoteIn = st.packNote || '';
+      v.onPackNew = (e) => this.setState({ packNew: e.target.value }); v.onPackNote = (e) => this.setState({ packNote: e.target.value });
+      v.packAddLabel = '+ Add to ' + (packWho === st.me ? 'my' : packWho + '’s') + ' list';
+      v.addPack = () => { const label = (st.packNew || '').trim(); if (!label) return; const k = packWho + '-' + Date.now().toString(36);
+        this.setState((s2) => ({ packItems: Object.assign({}, s2.packItems, { [k]: { owner: packWho, label, note: (s2.packNote || '').trim(), t: Date.now(), addedBy: s2.me } }), packNew: '', packNote: '' })); };
+
 
       const needJoin = !st.me || (S.on && (!S.code || st.syncStatus === 'badcode'));
       if (st.syncStatus === 'badcode' && !st.joinErr) st.joinErr = 'The trip passcode was changed. Enter the new one from the group chat.';
