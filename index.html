@@ -816,6 +816,11 @@
 
       <h3 class="section-title">Booking wallet</h3>
       <p class="muted" style="margin: -4px 0 10px; font-size: 12.5px;">Add each confirmation number and attach the e-ticket or voucher (PDF or screenshot, up to 3 MB) so it's ready at the counter. {{ docsNote }}</p>
+      <p class="lbl">Whose tickets &amp; documents</p>
+      <div class="seg" role="group" aria-label="Whose bookings" style="margin-bottom: 10px;">
+        <sc-for list="{{ walletPeople }}" as="wp"><button type="button" class="{{ wp.cls }}" onClick="{{ wp.pick }}" aria-pressed="{{ wp.on }}"><img class="av" src="{{ wp.av }}" alt="">{{ wp.label }}<sc-if value="{{ wp.count }}"><span class="tag go" style="margin-left: 4px; padding: 0 6px;">{{ wp.count }}</span></sc-if></button></sc-for>
+      </div>
+      <p class="muted" style="margin: -4px 0 10px; font-size: 12px;">Personal items (flight e-ticket, insurance, K-ETA, own documents) change with the name above. Shared bookings are the same for everyone.</p>
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <sc-for list="{{ bookings }}" as="bk" hint-placeholder-count="9">
           <div class="card" style="padding: 14px;">
@@ -823,6 +828,7 @@
               <span class="ico" style="background: {{ bk.bg }};"><img src="{{ bk.icon }}" alt=""></span>
               <div style="min-width: 0; flex: 1;">
                 <div style="font-weight: 800; font-size: 15px;">{{ bk.name }}</div>
+                <span class="{{ bk.scopeCls }}" style="display: inline-block; margin: 3px 0 2px;"><sc-if value="{{ bk.scopeAv }}"><img class="av-xs" src="{{ bk.scopeAv }}" alt=""></sc-if>{{ bk.scope }}</span>
                 <div class="muted" style="font-size: 12px;">{{ bk.meta }}</div>
               </div>
               <span class="tag">{{ bk.amt }}</span>
@@ -2672,6 +2678,45 @@ window.Component = Component;
     renderVals() {
       const v = super.renderVals();
       const st = this.state;
+      // ---- booking wallet: shared bookings + each person's own tickets/policies ----
+      const PER = { air: 'e-ticket & booking ref', ins: 'policy', keta: 'approval', other: 'documents' };
+      const walletWho = st.walletWho || st.me || 'Diana';
+      const kbOf = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+      const personal = [], shared = [];
+      (v.bookings || []).forEach((b) => {
+        if (!PER[b.id]) { shared.push(Object.assign(b, { scope: 'Shared', scopeAv: '', scopeCls: 'tag' })); return; }
+        const key = b.id + '@' + walletWho, docs = (st.docs || {})[key] || [];
+        personal.push(Object.assign({}, b, {
+          id: key, inputId: 'ref-' + b.id + '-' + walletWho, ref: (st.refs || {})[key] || '',
+          name: b.id === 'other' ? walletWho + '’s other documents' : b.name,
+          meta: walletWho + '’s ' + PER[b.id] + (b.id === 'other' ? ' · eSIM, vouchers, anything personal' : ' · ' + b.meta),
+          scope: walletWho, scopeAv: 'av-' + walletWho + '.png', scopeCls: 'tag go',
+          onRef: (e) => { const val = e.target.value; this.setState((s2) => ({ refs: Object.assign({}, s2.refs, { [key]: val }) })); },
+          attachLabel: docs.length ? 'Attach another' : 'Attach PDF or screenshot', err: (st.docErr || {})[key] || '',
+          onFiles: (e) => { this.readDocs(key, e.target.files); e.target.value = ''; },
+          docs: docs.map((dc) => { const isPdf = /pdf/.test(dc.type) || /\.pdf$/i.test(dc.name); return {
+            name: dc.name, url: this.blobUrl(dc), kind: isPdf ? 'PDF' : 'IMG', badge: isPdf ? '#DB2777' : '#2563EB',
+            meta: kbOf(dc.size) + ' · added ' + new Date(dc.added).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+            saveLabel: 'Save ' + dc.name, removeLabel: 'Remove ' + dc.name,
+            remove: () => this.setState((s2) => ({ docs: Object.assign({}, s2.docs, { [key]: ((s2.docs || {})[key] || []).filter((x) => x.id !== dc.id) }), docErr: Object.assign({}, s2.docErr, { [key]: '' }) }))
+          }; })
+        }));
+      });
+      const gKey = 'group-docs', gDocs = (st.docs || {})[gKey] || [];
+      shared.push({ id: gKey, icon: this.icon('folder', '#526077'), bg: '#F1F5F9', name: 'Group documents', meta: 'Itinerary printouts, shared vouchers, anything for everyone', amt: '—', scope: 'Shared', scopeAv: '', scopeCls: 'tag',
+        inputId: 'ref-group-docs', ref: (st.refs || {})[gKey] || '', onRef: (e) => { const val = e.target.value; this.setState((s2) => ({ refs: Object.assign({}, s2.refs, { [gKey]: val }) })); },
+        attachLabel: gDocs.length ? 'Attach another' : 'Attach PDF or screenshot', err: (st.docErr || {})[gKey] || '',
+        onFiles: (e) => { this.readDocs(gKey, e.target.files); e.target.value = ''; },
+        docs: gDocs.map((dc) => { const isPdf = /pdf/.test(dc.type) || /\.pdf$/i.test(dc.name); return { name: dc.name, url: this.blobUrl(dc), kind: isPdf ? 'PDF' : 'IMG', badge: isPdf ? '#DB2777' : '#2563EB',
+          meta: kbOf(dc.size) + ' · added ' + new Date(dc.added).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), saveLabel: 'Save ' + dc.name, removeLabel: 'Remove ' + dc.name,
+          remove: () => this.setState((s2) => ({ docs: Object.assign({}, s2.docs, { [gKey]: ((s2.docs || {})[gKey] || []).filter((x) => x.id !== dc.id) }) })) }; }) });
+      v.bookings = personal.concat(shared);
+      v.walletWho = walletWho;
+      v.walletPeople = ['CL', 'Boon', 'Diana', 'Tania'].map((p) => {
+        const n = Object.keys(PER).reduce((c, id) => c + (((st.docs || {})[id + '@' + p] || []).length) + (((st.refs || {})[id + '@' + p] || '').trim() ? 1 : 0), 0);
+        return { label: p, av: 'av-' + p + '.png', count: n ? String(n) : '', on: p === walletWho, cls: 'seg-btn' + (p === walletWho ? ' on' : ''), pick: () => this.setState({ walletWho: p }) };
+      });
+
       const needJoin = !st.me || (S.on && (!S.code || st.syncStatus === 'badcode'));
       if (st.syncStatus === 'badcode' && !st.joinErr) st.joinErr = 'The trip passcode was changed. Enter the new one from the group chat.';
       const statusText = { local: 'On this phone only', connecting: 'Connecting…', synced: 'Synced with the group', saving: 'Saving…', offline: 'Offline — will sync later', badcode: 'Passcode changed — enter the new one', locked: 'Too many wrong passcodes — wait 15 min' }[st.syncStatus] || '';
