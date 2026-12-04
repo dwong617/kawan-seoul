@@ -1,5 +1,5 @@
 /* Kawan Seoul — offline support */
-const VERSION = 'kawan-v9';
+const VERSION = 'kawan-v10';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './kawan-crew.jpg', './av-CL.png', './av-Boon.png', './av-Diana.png', './av-Tania.png'];
 
 self.addEventListener('install', (e) => {

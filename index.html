@@ -167,6 +167,8 @@
     .sync-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; display: inline-block; }
     .sync-dot.s-synced::before { background: #22C55E; } .sync-dot.s-saving::before, .sync-dot.s-connecting::before { background: #F59E0B; }
     .sync-dot.s-offline::before, .sync-dot.s-badcode::before { background: #E11D48; }
+    .scan-ok { font-size: 12.5px; font-weight: 700; color: #065F46; background: #D1FAE5; border-radius: 12px; padding: 8px 10px; margin: 0 0 10px; }
+    body.dark .scan-ok { background: #064E3B; color: #D1FAE5; }
     .receipt-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #1D4ED8; background: #DBEAFE; border-radius: 99px; padding: 4px 10px; text-decoration: none; margin-top: 4px; }
   </style>
 
@@ -572,6 +574,14 @@
 
       <h3 class="section-title">Add an expense</h3>
       <div class="card">
+        <label class="btn pink attach" style="width: 100%; justify-content: center; margin-bottom: 4px;" aria-busy="{{ scan.busy }}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          {{ scan.btn }}
+          <input class="sr" type="file" accept="image/*" onChange="{{ scan.onFile }}">
+        </label>
+        <p class="muted" style="margin: 2px 0 10px; font-size: 11.5px; text-align: center;">{{ scan.hint }}</p>
+        <sc-if value="{{ scan.msg }}" hint-placeholder-val="{{ false }}"><p class="scan-ok" role="status">{{ scan.msg }}</p></sc-if>
+        <sc-if value="{{ scan.err }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ scan.err }}</p></sc-if>
         <label class="lbl" for="exdesc">What was it?</label>
         <input id="exdesc" class="inp" type="text" placeholder="e.g. Hotteok at Myeongdong" value="{{ form.desc }}" onChange="{{ form.onDesc }}">
         <p class="lbl" style="margin-top: 12px;">Amount in</p>
@@ -2711,6 +2721,38 @@ window.Component = Component;
       });
     }
 
+    async scanReceipt(file) {
+      if (!file) return;
+      const cfg = window.TRIP_CONFIG || {};
+      const base = (cfg.supabaseUrl || '').replace(/\/+$/, '');
+      if (!S.on || !S.code || !base) { this.setState({ scanErr: 'Scanning needs the shared trip — join with the passcode first.', scanMsg: '' }); return; }
+      if (!/^image\//.test(file.type)) { this.setState({ scanErr: 'Pick a photo of the receipt.', scanMsg: '' }); return; }
+      this.setState({ scanBusy: true, scanErr: '', scanMsg: '' });
+      this.pickReceipt(file);  // keep the photo as the expense's receipt too
+      try {
+        const blob = await resizeImage(file, 1600, 0.82);
+        const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+        const resp = await fetch(base + '/functions/v1/scan-receipt', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseKey || '' },
+          body: JSON.stringify({ code: S.code, image: b64, mime: 'image/jpeg' })
+        });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Couldn’t read the receipt. Try again or type it in.');
+        const f = this.state.form, who = (f.split && f.split.length ? f.split : PEOPLE).slice();
+        const items = (out.items || []).filter((i) => i.name && i.price > 0).map((i, n) => ({ id: Date.now() + n, name: i.name, price: String(i.price), who: who.slice() }));
+        const patch = { cur: out.currency === 'RM' ? 'RM' : 'KRW', cat: out.category || f.cat };
+        if (out.merchant) patch.desc = out.merchant;
+        if (out.total > 0) patch.amt = String(out.total);
+        if (items.length) patch.items = items;
+        this.setState((st) => ({ form: { ...st.form, ...patch }, formError: '', scanBusy: false }));
+        const sym = patch.cur === 'RM' ? 'RM ' : '₩';
+        const amtTxt = out.total > 0 ? sym + Number(out.total).toLocaleString('en-US') : 'no total found';
+        this.setState({ scanMsg: '✓ Read ' + (out.merchant || 'receipt') + ' — ' + amtTxt + '. Check it, pick who paid, then tap Add.' + (items.length > 1 ? ' ' + items.length + ' items ready if you split by Items.' : '') + (out.note ? ' (' + out.note + ')' : '') });
+      } catch (e) {
+        this.setState({ scanBusy: false, scanErr: (e && e.message && !/fetch/i.test(e.message)) ? e.message : 'No connection — attach the photo and type the amount instead.' });
+      }
+    }
+
     async pickReceipt(file) {
       if (!file) return;
       this.setState({ receiptBusy: true, receiptErr: '' });
@@ -2883,7 +2925,7 @@ window.Component = Component;
           const extra = { method, card: c ? c.name + (c.last4 ? ' ••' + c.last4 : '') : '', cardId, bothRate: fNow.cur === 'BOTH' };
           if (this.state.receipt) extra.receipt = this.state.receipt;
           const first = Object.assign({}, after[0], extra);
-          this.setState({ added: [first, ...after.slice(1)], receipt: null });
+          this.setState({ added: [first, ...after.slice(1)], receipt: null, scanMsg: '', scanErr: '' });
         }
       };
       const PAY_LABEL = { cash: '💵 Cash', card: '💳 Card', ewallet: '📱 E-wallet', tmoney: '🚇 T-money' };
@@ -3214,6 +3256,12 @@ window.Component = Component;
         syncNow: () => { if (S.on) S.pull(); },
         memNote: S.on ? 'Shared with the group.' : 'They stay on this device.',
         docsNote: S.on ? 'Everyone in the group can open them.' : 'Files are kept on this device.',
+        scan: {
+          busy: !!st.scanBusy, msg: st.scanMsg || '', err: st.scanErr || '',
+          btn: st.scanBusy ? 'Reading receipt…' : 'Scan a receipt',
+          hint: S.on ? 'Snap the receipt and the app fills in the shop, amount and items.' : 'Scanning works once you join the shared trip.',
+          onFile: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!st.scanBusy) this.scanReceipt(f); }
+        },
         receipt: {
           has: !!st.receipt, name: st.receipt ? st.receipt.name : '', url: st.receipt ? this.fileSrc(st.receipt.url) : '',
           busy: st.receiptBusy, err: st.receiptErr, btn: st.receiptBusy ? 'Uploading…' : (st.receipt ? 'Replace receipt' : 'Attach receipt (photo or PDF)'),
