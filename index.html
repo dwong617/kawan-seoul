@@ -2203,7 +2203,7 @@ class Component extends DCLogic {
       }
     };
 
-    const net = { CL: 819.69, Boon: -319.07, Diana: -250.31, Tania: -250.31 };
+    const net = { CL: 0, Boon: 0, Diana: 0, Tania: 0 };  // bookings are settled outside the app
     added.forEach((e) => { net[e.payer] += e.rm; PEOPLE.forEach((p) => { net[p] -= shareRm(e, p); }); });
     this.state.paid.forEach((pm) => { net[pm.from] += pm.rm; net[pm.to] -= pm.rm; });
     const cred = PEOPLE.filter((p) => net[p] > 0.005).map((p) => ({ p, v: net[p] })).sort((a, b) => b.v - a.v);
@@ -2278,7 +2278,7 @@ class Component extends DCLogic {
       rateErr: rateOk ? '' : 'Enter a rate above 0 — using RM 30.64 until then.',
       onRate: (e) => this.setState({ rate10k: e.target.value }),
       resetRate: () => this.setState({ rate10k: '30.64' }),
-      settleNote: added.length ? 'Includes what was still owed from bookings, plus everything logged on the trip:' : 'Still owed from the bookings CL fronted:',
+      settleNote: added.length ? 'From everything logged on the trip:' : 'Nothing logged yet.',
       mineLogged: mineLoggedN > 0.005 ? fmtR(mineLoggedN) : '',
       noLogged: added.length === 0,
       logged: added.map((e) => ({
